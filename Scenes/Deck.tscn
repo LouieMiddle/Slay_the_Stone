@@ -1,0 +1,29 @@
+[gd_scene format=3 uid="uid://eddwy3wqkvkk"]
+
+[ext_resource type="Script" uid="uid://c66vhsgrjycsl" path="res://Scripts/deck.gd" id="1_0g7pp"]
+[ext_resource type="Texture2D" uid="uid://umulg6voeli" path="res://Assets/Deck.png" id="1_57cf8"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_lllxx"]
+size = Vector2(180, 264)
+
+[node name="Deck" type="Node2D" unique_id=1610449492]
+script = ExtResource("1_0g7pp")
+
+[node name="Sprite2D" type="Sprite2D" parent="." unique_id=1515555904]
+texture = ExtResource("1_57cf8")
+
+[node name="Area2D" type="Area2D" parent="." unique_id=451279059]
+collision_layer = 4
+collision_mask = 4
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Area2D" unique_id=131854565]
+shape = SubResource("RectangleShape2D_lllxx")
+
+[node name="RichTextLabel" type="RichTextLabel" parent="." unique_id=1007478925]
+modulate = Color(0, 0, 0, 1)
+offset_left = -9.0
+offset_top = -22.0
+offset_right = 31.0
+offset_bottom = 18.0
+scale = Vector2(2, 2)
+text = "0"

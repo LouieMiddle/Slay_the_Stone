@@ -1,0 +1,9 @@
+[gd_resource type="Resource" script_class="SpellData" format=3 uid="uid://c77eiu4dc3l0d"]
+
+[ext_resource type="Script" uid="uid://b7muv4piuaghq" path="res://Scripts/spell_data.gd" id="2_ca63k"]
+
+[resource]
+script = ExtResource("2_ca63k")
+attack = 2
+card_name = "Slash"
+metadata/_custom_type_script = "uid://b7muv4piuaghq"
