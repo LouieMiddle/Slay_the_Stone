@@ -2,7 +2,10 @@ class_name CardData
 extends Resource
 
 @export var card_name: String = ""
+@export var image: Texture2D
 
 
-func setup_body(body_container: Node) -> void:
-	pass
+## Each card type returns the scene (a CardBody) that displays it.
+func get_body_scene() -> PackedScene:
+	push_error("%s does not override get_body_scene()" % get_script().get_global_name())
+	return null

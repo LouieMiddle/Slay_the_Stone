@@ -1,19 +1,8 @@
 class_name Spell
-extends MarginContainer
+extends CardBody
 
 
-# Called when the node enters the scene tree for the first time.
-func _ready() -> void:
-	pass # Replace with function body.
-
-
-# Called every frame. 'delta' is the elapsed time since the previous frame.
-func _process(delta: float) -> void:
-	pass
-
-
-func set_stats(attack: int, block: int):
-	$VBoxContainer/RichTextLabel.text = "Deal %s damage and block for %s damage" % [
-		str(attack),
-		str(block),
-	]
+func setup(data: CardData) -> void:
+	var spell := data as SpellData
+	$Sprite2D.texture = spell.image
+	$DescriptionLabel.text = "Deal %d damage and block for %d damage" % [spell.attack, spell.block]

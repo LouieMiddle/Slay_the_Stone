@@ -1,6 +1,9 @@
 class_name MinionData
-extends Resource
+extends CardData
 
-@export var card_name: String = ""
 @export var attack: int = 0
 @export var health: int = 0
+
+
+func get_body_scene() -> PackedScene:
+	return load("res://Scenes/Minion.tscn")
