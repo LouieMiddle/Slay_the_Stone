@@ -2,6 +2,7 @@ class_name CardData
 extends Resource
 
 @export var card_name: String = ""
+@export var cost: int = 0
 @export var image: Texture2D
 
 
@@ -9,3 +10,8 @@ extends Resource
 func get_body_scene() -> PackedScene:
 	push_error("%s does not override get_body_scene()" % get_script().get_global_name())
 	return null
+
+
+## Whether playing this Card needs a target (an enemy Minion or Hero).
+func needs_target() -> bool:
+	return false

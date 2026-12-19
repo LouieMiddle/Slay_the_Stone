@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="DeckList" format=3 uid="uid://bijko88g0ic52"]
+
+[ext_resource type="Script" uid="uid://b0n0lhm6uxuvi" path="res://Scripts/card_data.gd" id="1_1u4ei"]
+[ext_resource type="Resource" uid="uid://c77eiu4dc3l0d" path="res://Cards/slash_attack.tres" id="2_khmvw"]
+[ext_resource type="Resource" uid="uid://uasrxr1kvg0g" path="res://Cards/guard.tres" id="3_a5n3g"]
+[ext_resource type="Resource" uid="uid://cjn6rh7smvk5e" path="res://Cards/knight.tres" id="4_kwev3"]
+[ext_resource type="Script" uid="uid://by7vdt1prbhfq" path="res://Scripts/deck_list.gd" id="5_h63jq"]
+
+[resource]
+script = ExtResource("5_h63jq")
+cards = Array[ExtResource("1_1u4ei")]([ExtResource("2_khmvw"), ExtResource("2_khmvw"), ExtResource("2_khmvw"), ExtResource("2_khmvw"), ExtResource("3_a5n3g"), ExtResource("3_a5n3g"), ExtResource("3_a5n3g"), ExtResource("4_kwev3"), ExtResource("4_kwev3"), ExtResource("4_kwev3")])

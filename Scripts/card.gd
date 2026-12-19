@@ -6,6 +6,7 @@ signal hovered_off
 
 @onready var collision_shape: CollisionShape2D = $Area2D/CollisionShape2D
 @onready var name_label: RichTextLabel = $NameLabel
+@onready var cost_label: RichTextLabel = $CostLabel
 @onready var card_container: MarginContainer = $CardContainer
 @onready var animation_player: AnimationPlayer = $AnimationPlayer
 
@@ -25,11 +26,6 @@ func _ready() -> void:
 	update_ui()
 
 
-# Called every frame. 'delta' is the elapsed time since the previous frame.
-func _process(delta: float) -> void:
-	pass
-
-
 func _on_area_2d_mouse_entered() -> void:
 	emit_signal("hovered", self)
 
@@ -43,6 +39,7 @@ func update_ui() -> void:
 		return
 
 	name_label.text = card_data.card_name
+	cost_label.text = str(card_data.cost)
 
 	# Swap in the body scene for this card's type (Spell, Minion, ...)
 	if body != null:

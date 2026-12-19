@@ -69,6 +69,18 @@ tracks/4/keys = {
 "update": 0,
 "values": [Color(0, 0, 0, 0)]
 }
+tracks/5/type = "value"
+tracks/5/imported = false
+tracks/5/enabled = true
+tracks/5/path = NodePath("CostLabel:modulate")
+tracks/5/interp = 1
+tracks/5/loop_wrap = true
+tracks/5/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 0,
+"values": [Color(0, 0, 0, 0)]
+}
 
 [sub_resource type="Animation" id="Animation_3p273"]
 resource_name = "card_flip"
@@ -132,6 +144,18 @@ tracks/4/keys = {
 "update": 0,
 "values": [Color(0, 0, 0, 0), Color(0, 0, 0, 1)]
 }
+tracks/5/type = "value"
+tracks/5/imported = false
+tracks/5/enabled = true
+tracks/5/path = NodePath("CostLabel:modulate")
+tracks/5/interp = 1
+tracks/5/loop_wrap = true
+tracks/5/keys = {
+"times": PackedFloat32Array(0.15, 0.2),
+"transitions": PackedFloat32Array(1, 1),
+"update": 0,
+"values": [Color(0, 0, 0, 0), Color(0, 0, 0, 1)]
+}
 
 [sub_resource type="AnimationLibrary" id="AnimationLibrary_h8wm0"]
 _data = {
@@ -160,6 +184,7 @@ position = Vector2(-0.5, 0.5)
 shape = SubResource("RectangleShape2D_lllxx")
 
 [node name="NameLabel" type="RichTextLabel" parent="." unique_id=168093840]
+mouse_filter = 2
 modulate = Color(0, 0, 0, 0)
 offset_left = -83.0
 offset_top = -125.0
@@ -169,10 +194,22 @@ text = "Name"
 horizontal_alignment = 1
 vertical_alignment = 1
 
+[node name="CostLabel" type="RichTextLabel" parent="." unique_id=902117355]
+mouse_filter = 2
+modulate = Color(0, 0, 0, 0)
+offset_left = 76.0
+offset_top = -125.0
+offset_right = 104.0
+offset_bottom = -97.0
+text = "0"
+horizontal_alignment = 1
+vertical_alignment = 1
+
 [node name="AnimationPlayer" type="AnimationPlayer" parent="." unique_id=1967103345]
 libraries/ = SubResource("AnimationLibrary_h8wm0")
 
 [node name="CardContainer" type="MarginContainer" parent="." unique_id=1657592901]
+mouse_filter = 2
 offset_left = -62.0
 offset_top = -91.0
 offset_right = 66.0

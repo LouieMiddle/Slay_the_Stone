@@ -40,6 +40,7 @@ _data = {
 }
 
 [node name="Spell" type="MarginContainer" unique_id=1889945201]
+mouse_filter = 2
 custom_minimum_size = Vector2(145, 188)
 script = ExtResource("1_jm1y3")
 
@@ -49,6 +50,7 @@ scale = Vector2(1.7734374, 1.7734374)
 texture = ExtResource("2_kspas")
 
 [node name="DescriptionLabel" type="RichTextLabel" parent="." unique_id=1206682825]
+mouse_filter = 2
 modulate = Color(0, 0, 0, 0)
 layout_mode = 2
 text = "Test this is the edg"

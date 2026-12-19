@@ -5,7 +5,8 @@
 
 [resource]
 script = ExtResource("2_ca63k")
-attack = 2
+damage = 6
 card_name = "Slash"
+cost = 1
 image = ExtResource("3_sword")
 metadata/_custom_type_script = "uid://b7muv4piuaghq"

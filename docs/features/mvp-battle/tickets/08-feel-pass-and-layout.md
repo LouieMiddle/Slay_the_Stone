@@ -13,6 +13,7 @@ Then tune the layout and pacing at 1280×720, and do a full run through the PRD'
 
 ## Acceptance criteria
 - [ ] Draw and discard animations, hover enlarge, banner animation and counter ticks are all in.
+- [ ] Hovering across overlapping **Hand** **Cards** always highlights the **Card** under the cursor. (Found in 01: every **Hand** **Card** has the same `z_index`, so the existing "topmost **Card**" check ties and picks one arbitrarily. Give each **Card** a stacking order by its **Hand** position, and restore it after a highlight.)
 - [ ] Animations never block or reorder `Battle` state changes. The views catch up to the model.
 - [ ] All 10 PRD playtest steps pass at 1280×720.
 - [ ] The GdUnit4 suite is still green, with no orphans.

@@ -42,3 +42,7 @@ Treat any `SCRIPT ERROR`, `Parse Error`, `ERROR:` or `Invalid` line as a failure
 ## 4. Hand-edited scene and resource files
 
 When editing `.tscn` / `.tres` text directly: keep `uid://` references matching the target's `.uid` / `.import` file, keep `ext_resource` ids unique, and run `--import` afterwards. Prefer telling the user to make large scene edits in the editor.
+
+**Never touch the uid system from a `-s` script.** `ResourceSaver.set_uid()`, and saving new resources with `ResourceSaver.save()` from a script run with `-s`, can rewrite `.godot/uid_cache.bin` from an incomplete picture. Entries go missing, and the editor's Run then fails with "Couldn't detect whether to run the editor, the project manager or a specific project", because the main scene's uid no longer resolves. To give a new `.tres` a uid, generate one (`ResourceUID.id_to_text(ResourceUID.create_id())` printed from a script is fine) and write it into the file header and `ext_resource` lines by hand. Also avoid headless runs while the user has the editor open; the editor keeps its own copy of the cache in memory.
+
+If the cache is already broken: ask the user to close the editor, delete `.godot/uid_cache.bin`, run `--import` to rebuild it, then check the main scene resolves and runs.
