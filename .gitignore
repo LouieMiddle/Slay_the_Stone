@@ -2,3 +2,6 @@
 .godot/
 /android/
 addons/
+
+# GdUnit4 test reports
+reports/

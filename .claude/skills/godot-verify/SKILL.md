@@ -22,11 +22,14 @@ Try in order, and use the first that prints a 4.x version: `$GODOT`, `godot`, `g
 
 # Run the main scene for a few frames and quit
 "$GODOT" --headless --path . --quit-after 120
+
+# Run the GdUnit4 suite (exit code 0 = all passed; reports go to reports/)
+addons/gdUnit4/runtest.sh --godot_binary "$GODOT" --headless --ignoreHeadlessMode -a res://test
 ```
 
 To run a specific scene instead: `"$GODOT" --headless --path . res://Scenes/<Scene>.tscn --quit-after 120`.
 
-If a test framework (GUT or GdUnit4) is installed under `addons/`, run its command-line runner too.
+Skip the GdUnit4 run only if `test/` doesn't exist yet. If `addons/gdUnit4` is missing (it's gitignored, so a fresh clone won't have it), say so and ask the user to install it; don't install it yourself. See the `tdd` skill for writing tests.
 
 ### One-off behaviour checks
 

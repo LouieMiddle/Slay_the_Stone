@@ -13,7 +13,7 @@ Break the work into **tickets**: tracer-bullet vertical slices, each declaring t
 1. **Gather context.** Read `docs/features/<slug>/prd.md` (it must be `Status: approved`; if not, stop and say so), its `design.md`, `GLOSSARY.md` and relevant ADRs.
 2. **Explore the code** if you haven't. Look for prefactoring that makes the feature easy: "make the change easy, then make the easy change". Prefactors become the first tickets.
 3. **Draft vertical slices:**
-   - each slice cuts a narrow but COMPLETE path through every layer it needs (Resource data → script logic → scene/UI → feedback) so it can be playtested on its own;
+   - each slice cuts a narrow but COMPLETE path through every layer it needs (rules + their tests → Resource data → scene/UI → feedback) so it can be tested and playtested on its own;
    - each is sized to fit one fresh context window;
    - prefactoring comes first.
    Give each ticket its **blocking edges**. A ticket with no blockers can start immediately.
@@ -30,7 +30,10 @@ Blocked by: <NN, NN> or None
 **What to build:** the end-to-end behaviour this ticket makes work, from the player's perspective.
 
 ## Acceptance criteria
-- [ ] Criterion (each one checkable: an automated check or a playtest step)
+- [ ] Criterion (each one checkable)
+
+## Tests
+- `test_<behaviour>` at <agreed seam>: the rule it proves (one per line; written first)
 
 ## Playtest
 1. Step the user performs in the editor, and what they should see.

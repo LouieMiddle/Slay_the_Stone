@@ -11,7 +11,7 @@ Write `docs/features/<feature-slug>/design.md`: the bridge between "what should 
 ## Process
 
 1. **Explore.** Read the scenes, scripts and `.tres` resources the feature touches. Know how the game does this today.
-2. **Draft the design** with the template below. Where something is undecided, don't invent it: put it under **Open questions**.
+2. **Draft the design** with the template below. Shape it so the rules can be unit tested without a scene (see `AGENTS.md` → Testing); if the existing code makes that hard, say so and propose the prefactor. Where something is undecided, don't invent it: put it under **Open questions**.
 3. **Discuss.** Present the draft briefly (headline rules, the scene/resource shape, open questions) and work through the open questions one round at a time, grilling-style: number each question and give your recommended answer.
 4. **Record decisions.** Update the file as answers land. Offer an ADR (via `domain-modeling`) when a decision is hard to reverse, surprising and a real trade-off.
 5. **Gate.** When no open questions remain, ask the user to approve. Only then set `Status: approved`.
@@ -41,6 +41,11 @@ Animations, sounds, highlights, timing. What tells the player something happened
 - Resources: new or changed Resource types and the `.tres` data they hold.
 - Signals & ownership: who emits, who listens, who owns the state.
 - Input / collision layers / autoloads touched.
+
+## Testing
+- Rules model: which rules live in scene-free classes or Resources, and their public interface.
+- Test seams: where the unit tests go, and the key rules each will prove (one line each).
+- Playtest-only: what can only be checked by playing (input, animation, feel).
 
 ## Open questions
 Numbered; each with the recommended answer.
