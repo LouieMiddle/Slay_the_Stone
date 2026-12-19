@@ -1,0 +1,48 @@
+---
+name: to-prd
+description: Turn an approved game design (and the conversation) into a PRD for the feature: no new interview, just synthesis. Stage 3 of feature-flow.
+disable-model-invocation: true
+---
+
+Write `docs/features/<feature-slug>/prd.md` from what is already settled: the approved `design.md`, the conversation, `GLOSSARY.md` and `docs/adr/`. Do NOT re-interview the user. If `design.md` exists but isn't `Status: approved`, stop and say so.
+
+## Process
+
+1. **Explore** the scenes, scripts and resources the feature touches, if you haven't already. Use glossary vocabulary throughout and respect ADRs; flag any contradiction ("_Contradicts ADR-0001 because…_").
+2. **Pick the verification seams.** A seam is where we observe behaviour without reaching inside. In this game that usually means one of:
+   - a pure-logic class or Resource method testable headlessly (rules, damage maths, deck order);
+   - a scene run headlessly, checked for load/parse errors (see `godot-verify`);
+   - a **playtest step** the user performs in the editor (drag, hover, animation, feel).
+   Prefer the highest seam, and as few as possible. Propose them to the user, one line each on what it catches and what it misses, and get agreement.
+3. **Write the PRD** with the template below and present a short summary.
+4. **Gate.** Ask the user to approve. Only then set `Status: approved`, and suggest `/to-tickets` as the next stage.
+
+<prd-template>
+
+# <Feature name>: PRD
+
+Status: draft
+Design: [design.md](./design.md)
+
+## Problem statement
+The problem from the player's (or developer's) perspective.
+
+## Solution
+The solution from the player's perspective.
+
+## User stories
+A long, numbered list covering every aspect of the feature:
+
+1. As a player, I want <feature>, so that <benefit>
+
+## Implementation decisions
+Modules (scenes, classes, Resources) built or changed and their interfaces, signal contracts, data format of `.tres` files, input and collision layers. No file paths or code snippets: they go stale. (Exception: a prototype snippet that pins down a decision better than prose, trimmed and marked as from a prototype.)
+
+## Verification
+The agreed seams, and for each: automated check or playtest step, and what "pass" looks like.
+
+## Out of scope
+
+## Further notes
+
+</prd-template>

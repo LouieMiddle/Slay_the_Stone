@@ -6,7 +6,8 @@ signal hovered_off
 
 @onready var collision_shape: CollisionShape2D = $Area2D/CollisionShape2D
 @onready var name_label: RichTextLabel = $NameLabel
-@onready var body_container: Container = $BodyContainer
+@onready var card_container: MarginContainer = $CardContainer
+@onready var animation_player: AnimationPlayer = $AnimationPlayer
 
 @export var card_data: CardData:
 	set(value):
@@ -15,6 +16,7 @@ signal hovered_off
 			update_ui()
 
 var position_in_hand: Vector2
+var body: CardBody
 
 
 # Called when the node enters the scene tree for the first time.
@@ -42,4 +44,15 @@ func update_ui() -> void:
 
 	name_label.text = card_data.card_name
 
-	card_data.setup_body(body_container)
+	# Swap in the body scene for this card's type (Spell, Minion, ...)
+	if body != null:
+		body.queue_free()
+	body = card_data.get_body_scene().instantiate()
+	card_container.add_child(body)
+	body.setup(card_data)
+
+
+func card_flip() -> void:
+	animation_player.play("card_flip")
+	if body != null:
+		body.card_flip()

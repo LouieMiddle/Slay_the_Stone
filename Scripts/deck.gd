@@ -3,19 +3,27 @@ extends Node2D
 
 enum Cards {
 	SLASH,
+	KNIGHT,
 }
 
 enum CardType {
 	SPELL,
+	MINION,
 }
 
-const cards_to_card_type: Dictionary = { Cards.SLASH: CardType.SPELL }
+const cards_to_card_type: Dictionary = {
+	Cards.SLASH: CardType.SPELL,
+	Cards.KNIGHT: CardType.MINION,
+}
 
-const cards_to_resource: Dictionary = { Cards.SLASH: preload("res://Cards/slash_attack.tres") }
+const cards_to_resource: Dictionary = {
+	Cards.SLASH: preload("res://Cards/slash_attack.tres"),
+	Cards.KNIGHT: preload("res://Cards/knight.tres"),
+}
 
 const card_scene: PackedScene = preload("res://Scenes/Card.tscn")
 
-var player_deck: Array[Cards] = [Cards.SLASH, Cards.SLASH]
+var player_deck: Array[Cards] = [Cards.SLASH, Cards.KNIGHT]
 
 var card_manager: CardManager
 var player_hand: PlayerHand
@@ -49,9 +57,8 @@ func draw_card():
 	$RichTextLabel.text = str(player_deck.size())
 
 	var new_card: Card = card_scene.instantiate()
-	if cards_to_card_type[card_drawn] == CardType.SPELL:
-		if card_drawn == Cards.SLASH:
-			new_card.card_data = cards_to_resource[card_drawn]
-
+	new_card.card_data = cards_to_resource[card_drawn]
 	card_manager.add_child(new_card)
 	player_hand.add_card_to_hand(new_card)
+
+	new_card.card_flip()
