@@ -64,6 +64,7 @@ _data = {
 }
 
 [node name="Minion" type="MarginContainer" unique_id=1889945201]
+mouse_filter = 2
 custom_minimum_size = Vector2(145, 188)
 script = ExtResource("1_c2vya")
 
@@ -73,6 +74,7 @@ scale = Vector2(1.54, 2.3076925)
 texture = ExtResource("2_ec8qx")
 
 [node name="HealthLabel" type="RichTextLabel" parent="." unique_id=313676008]
+mouse_filter = 2
 modulate = Color(0, 0, 0, 0)
 layout_mode = 2
 text = "Health"
@@ -80,6 +82,7 @@ horizontal_alignment = 2
 vertical_alignment = 2
 
 [node name="AttackLabel" type="RichTextLabel" parent="." unique_id=1206682825]
+mouse_filter = 2
 modulate = Color(0, 0, 0, 0)
 layout_mode = 2
 text = "Attack"

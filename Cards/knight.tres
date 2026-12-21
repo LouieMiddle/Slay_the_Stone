@@ -5,8 +5,9 @@
 
 [resource]
 script = ExtResource("1_cu4fi")
-attack = 1
-health = 1
+attack = 3
+health = 3
 card_name = "Knight"
+cost = 2
 image = ExtResource("2_knight")
 metadata/_custom_type_script = "uid://c08wkolmkdc8p"

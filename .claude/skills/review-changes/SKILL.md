@@ -16,9 +16,9 @@ The ticket(s) named in commit messages (`<slug> #NN`), their PRD and `design.md`
 
 ## 3. Spawn both sub-agents in parallel
 
-**Standards** gets the diff commands and this brief: "Check the diff against the conventions in `AGENTS.md` and the ADRs in `docs/adr/`, plus these Godot-specific judgement calls: node paths that will break when the scene tree changes (prefer `@onready`/`%UniqueName`/exported references); scenes reaching up into parents or siblings instead of emitting signals; missing static types; logic in `_process` that should be event-driven; resources mutated at runtime when they're shared (`.tres` files are shared unless duplicated); hand-edited `.tscn`/`.tres` with inconsistent uids or ids; duplicated logic; misleading names; speculative generality. Cite the rule for hard violations; label smells as judgement calls."
+**Standards** gets the diff commands and this brief: "Check the diff against the conventions in `AGENTS.md` and the ADRs in `docs/adr/`, plus these Godot-specific judgement calls: node paths that will break when the scene tree changes (prefer `@onready`/`%UniqueName`/exported references); scenes reaching up into parents or siblings instead of emitting signals; missing static types; logic in `_process` that should be event-driven; resources mutated at runtime when they're shared (`.tres` files are shared unless duplicated); hand-edited `.tscn`/`.tres` with inconsistent uids or ids; game rules living in scene scripts where they can't be unit tested; new or changed rules without GdUnit4 tests, or tests coupled to implementation details (see the `tdd` skill); duplicated logic; misleading names; speculative generality. Cite the rule for hard violations; label smells as judgement calls."
 
-**Spec** gets the diff commands, the spec paths and this brief: "Report (a) acceptance criteria or requirements missing or partial, (b) behaviour not asked for (scope creep), (c) requirements implemented incorrectly. Quote the spec line for each."
+**Spec** gets the diff commands, the spec paths and this brief: "Report (a) acceptance criteria, requirements or listed tests missing or partial, (b) behaviour not asked for (scope creep), (c) requirements implemented incorrectly. Quote the spec line for each."
 
 ## 4. Report
 

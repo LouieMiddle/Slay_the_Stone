@@ -7,10 +7,10 @@ A 2D card game built with **Godot 4.7** and GDScript. Cards are drawn from a **D
 Non-trivial changes go through an approval-gated process. Run `/feature-flow` to start a feature or see where one is:
 
 1. **Discuss**: `/grill-with-docs` interviews the user until the idea is clear, updating `GLOSSARY.md` and `docs/adr/` as decisions land.
-2. **Design**: `/game-design` writes `docs/features/<slug>/design.md` (rules, edge cases, feel, Godot scene/resource shape).
-3. **Requirements**: `/to-prd` writes `docs/features/<slug>/prd.md`, including how each part will be verified.
-4. **Tasks**: `/to-tickets` breaks the PRD into vertical-slice tickets under `docs/features/<slug>/tickets/`.
-5. **Build**: `/implement-ticket <NN>` does one ticket, verifies it, and waits for the user's playtest before committing.
+2. **Design**: `/game-design` writes `docs/features/<slug>/design.md` (rules, edge cases, feel, Godot scene/resource shape, and what will be unit tested).
+3. **Requirements**: `/to-prd` writes `docs/features/<slug>/prd.md`, including the agreed test seams and playtest steps.
+4. **Tasks**: `/to-tickets` breaks the PRD into vertical-slice tickets under `docs/features/<slug>/tickets/`, each with its tests.
+5. **Build**: `/implement-ticket <NN>` does one ticket test-first (`tdd`), verifies it, and waits for the user's playtest before committing.
 6. **Review**: `/review-changes` checks standards and spec separately.
 
 Use `/prototype` for questions best answered by playing something.
@@ -30,7 +30,8 @@ Use `/prototype` for questions best answered by playing something.
 - `Scripts/`: one script per class, snake_case (`card.gd` → `class_name Card`)
 - `Cards/`: one `.tres` card definition per card (a `CardData` subclass)
 - `Assets/`: images
-- `addons/`: editor plugins. **Gitignored**, so nothing the game needs at runtime (or a test framework other contributors need) may live only here without discussing it first.
+- `test/`: GdUnit4 test suites, mirroring `Scripts/` (`test/<name>_test.gd`)
+- `addons/`: editor plugins. Only `addons/gdUnit4/` is committed (ADR 0004); anything else here is **gitignored**, so nothing the game needs at runtime may live only here without discussing it first.
 
 ## GDScript conventions
 
@@ -43,9 +44,20 @@ Use `/prototype` for questions best answered by playing something.
 - Don't mutate shared `.tres` resources at runtime; `duplicate()` first.
 - Remove the editor's placeholder `_process`/`_ready` stubs when they do nothing.
 
+## Testing
+
+Game logic is unit tested with **GdUnit4**, and testing is planned from the design stage onward, not bolted on after.
+
+- **Design for testability.** Battle rules and state (Energy, drawing, Damage, Block, Attacks, win/loss, Enemy decisions) live in plain classes or Resources that run without a scene. Scenes display that state and turn input into calls on it. If a rule can only be checked by clicking through a scene, the design needs changing.
+- **Every design names its test seams**, every PRD agrees them with the user, and every ticket's acceptance criteria say which tests prove it.
+- **Test-first** with the `tdd` skill: one failing test, then the code to pass it.
+- **Playtests cover the rest**: input, drag-and-drop, animation and feel can't be tested headlessly.
+- Run all tests: `addons/gdUnit4/runtest.sh --godot_binary "$GODOT" --headless --ignoreHeadlessMode -a res://test`. All tests must pass before a ticket is handed over for playtest.
+- **Setup**: GdUnit4 (6.2.0) is committed in `addons/gdUnit4/` (see ADR 0004), so a fresh clone only needs `GODOT` set to the Godot 4.7 binary. Upgrade it in its own commit.
+
 ## Verifying changes
 
-After editing `.gd`, `.tscn`, `.tres` or `project.godot`, use the `godot-verify` skill: headless import, parse checks and a short headless run. Visuals, input and game feel can't be checked headlessly; give the user playtest steps instead. Never say a change works if it wasn't verified; say what was and wasn't checked.
+After editing `.gd`, `.tscn`, `.tres` or `project.godot`, use the `godot-verify` skill: headless import, parse checks, the GdUnit4 suite and a short headless run. Visuals, input and game feel can't be checked headlessly; give the user playtest steps instead. Never say a change works if it wasn't verified; say what was and wasn't checked.
 
 Prefer making larger scene-tree changes in the Godot editor. When hand-editing `.tscn`/`.tres`, keep `uid://` references and `ext_resource` ids consistent.
 

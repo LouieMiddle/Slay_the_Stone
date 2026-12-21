@@ -1,0 +1,9 @@
+[gd_resource type="Resource" script_class="SpellData" format=3 uid="uid://uasrxr1kvg0g"]
+
+[ext_resource type="Script" uid="uid://b7muv4piuaghq" path="res://Scripts/spell_data.gd" id="1_uqiet"]
+
+[resource]
+script = ExtResource("1_uqiet")
+block = 5
+card_name = "Guard"
+cost = 1

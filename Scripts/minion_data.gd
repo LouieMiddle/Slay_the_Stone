@@ -7,3 +7,8 @@ extends CardData
 
 func get_body_scene() -> PackedScene:
 	return load("res://Scenes/Minion.tscn")
+
+
+## A Minion is played into a Card Slot.
+func needs_target() -> bool:
+	return true

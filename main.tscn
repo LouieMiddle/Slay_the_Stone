@@ -5,14 +5,68 @@
 [ext_resource type="Script" uid="uid://cv17ie8t8ev3f" path="res://Scripts/player_hand.gd" id="4_lquwl"]
 [ext_resource type="PackedScene" uid="uid://eddwy3wqkvkk" path="res://Scenes/Deck.tscn" id="5_lquwl"]
 [ext_resource type="Script" uid="uid://d2n52iutihskw" path="res://Scripts/input_manager.gd" id="7_272bh"]
+[ext_resource type="Script" uid="uid://d3aonaptvwh1f" path="res://Scripts/battle_controller.gd" id="8_bctrl"]
+[ext_resource type="PackedScene" uid="uid://dqdacn815i5ai" path="res://Scenes/HeroView.tscn" id="9_hero"]
+[ext_resource type="PackedScene" uid="uid://d1o0iimk4xkl3" path="res://Scenes/BattleEndScreen.tscn" id="10_end"]
 
 [node name="Main" type="Node2D" unique_id=176182481]
+script = ExtResource("8_bctrl")
 
 [node name="CardManager" type="Node2D" parent="." unique_id=1691434467]
 script = ExtResource("1_0xm2m")
 
-[node name="CardSlot" parent="." unique_id=1437275577 instance=ExtResource("3_h2yge")]
-position = Vector2(463, 172)
+[node name="EnemySlot0" parent="." unique_id=1437671202 instance=ExtResource("3_h2yge")]
+position = Vector2(280, 100)
+scale = Vector2(0.7, 0.7)
+side = 1
+
+[node name="EnemySlot1" parent="." unique_id=648563996 instance=ExtResource("3_h2yge")]
+position = Vector2(420, 100)
+scale = Vector2(0.7, 0.7)
+side = 1
+index = 1
+
+[node name="EnemySlot2" parent="." unique_id=1692975436 instance=ExtResource("3_h2yge")]
+position = Vector2(560, 100)
+scale = Vector2(0.7, 0.7)
+side = 1
+index = 2
+
+[node name="EnemySlot3" parent="." unique_id=869949150 instance=ExtResource("3_h2yge")]
+position = Vector2(700, 100)
+scale = Vector2(0.7, 0.7)
+side = 1
+index = 3
+
+[node name="EnemySlot4" parent="." unique_id=1807665179 instance=ExtResource("3_h2yge")]
+position = Vector2(840, 100)
+scale = Vector2(0.7, 0.7)
+side = 1
+index = 4
+
+[node name="PlayerSlot0" parent="." unique_id=1582723311 instance=ExtResource("3_h2yge")]
+position = Vector2(280, 290)
+scale = Vector2(0.7, 0.7)
+
+[node name="PlayerSlot1" parent="." unique_id=1907131032 instance=ExtResource("3_h2yge")]
+position = Vector2(420, 290)
+scale = Vector2(0.7, 0.7)
+index = 1
+
+[node name="PlayerSlot2" parent="." unique_id=1688920084 instance=ExtResource("3_h2yge")]
+position = Vector2(560, 290)
+scale = Vector2(0.7, 0.7)
+index = 2
+
+[node name="PlayerSlot3" parent="." unique_id=1500227407 instance=ExtResource("3_h2yge")]
+position = Vector2(700, 290)
+scale = Vector2(0.7, 0.7)
+index = 3
+
+[node name="PlayerSlot4" parent="." unique_id=1238251922 instance=ExtResource("3_h2yge")]
+position = Vector2(840, 290)
+scale = Vector2(0.7, 0.7)
+index = 4
 
 [node name="PlayerHand" type="Node2D" parent="." unique_id=1784342727]
 script = ExtResource("4_lquwl")
@@ -23,11 +77,47 @@ position = Vector2(147, 526)
 [node name="InputManager" type="Node2D" parent="." unique_id=1795210422]
 script = ExtResource("7_272bh")
 
-[node name="CardSlot2" parent="." unique_id=1735422543 instance=ExtResource("3_h2yge")]
-position = Vector2(251, 171)
+[node name="DiscardPileLabel" type="Label" parent="." unique_id=1903572214]
+offset_left = 57.0
+offset_top = 664.0
+offset_right = 257.0
+offset_bottom = 698.0
+theme_override_font_sizes/font_size = 22
+text = "Discard Pile: 0"
 
-[node name="CardSlot3" parent="." unique_id=23635637 instance=ExtResource("3_h2yge")]
-position = Vector2(675, 171)
+[node name="EnergyLabel" type="Label" parent="." unique_id=1203857731]
+offset_left = 1080.0
+offset_top = 540.0
+offset_right = 1230.0
+offset_bottom = 595.0
+theme_override_font_sizes/font_size = 40
+text = "3/3"
+horizontal_alignment = 1
 
-[node name="CardSlot4" parent="." unique_id=1262798149 instance=ExtResource("3_h2yge")]
-position = Vector2(896, 169)
+[node name="EndTurnButton" type="Button" parent="." unique_id=640231875]
+offset_left = 1080.0
+offset_top = 610.0
+offset_right = 1230.0
+offset_bottom = 665.0
+theme_override_font_sizes/font_size = 24
+text = "End Turn"
+
+[node name="TurnBanner" type="Label" parent="." unique_id=287531904]
+z_index = 10
+offset_left = 10.0
+offset_top = 10.0
+offset_right = 210.0
+offset_bottom = 55.0
+theme_override_font_sizes/font_size = 32
+text = "Your Turn"
+
+[node name="EnemyHero" parent="." unique_id=1428390117 instance=ExtResource("9_hero")]
+position = Vector2(1150, 110)
+side = 1
+
+[node name="PlayerHero" parent="." unique_id=902714436 instance=ExtResource("9_hero")]
+position = Vector2(1150, 390)
+
+[node name="EndScreenLayer" type="CanvasLayer" parent="." unique_id=1650842271]
+
+[node name="BattleEndScreen" parent="EndScreenLayer" unique_id=388114503 instance=ExtResource("10_end")]

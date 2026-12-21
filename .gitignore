@@ -1,4 +1,8 @@
 # Godot 4+ specific ignores
 .godot/
 /android/
-addons/
+addons/*
+!addons/gdUnit4/
+
+# GdUnit4 test reports
+reports/

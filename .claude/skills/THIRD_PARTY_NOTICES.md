@@ -1,6 +1,6 @@
 # Third-party notice
 
-The skills grilling, domain-modeling, to-prd, to-tickets, implement-ticket, prototype and review-changes are adapted from https://github.com/mattpocock/skills (MIT License). The other skills are original to this project.
+The skills grilling, domain-modeling, tdd, to-prd, to-tickets, implement-ticket, prototype and review-changes are adapted from https://github.com/mattpocock/skills (MIT License). The other skills are original to this project.
 
 ```
 MIT License

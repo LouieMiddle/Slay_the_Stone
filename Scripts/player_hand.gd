@@ -2,7 +2,7 @@ class_name PlayerHand
 extends Node2D
 
 const CARD_WIDTH = 100
-const HAND_Y_POSITION = 500
+const HAND_Y_POSITION = 560
 
 var player_hand: Array[Card] = []
 var center_screen: Vector2
@@ -19,7 +19,7 @@ func _process(delta: float) -> void:
 
 
 func add_card_to_hand(card: Card) -> void:
-	player_hand.insert(0, card)
+	player_hand.append(card)
 	card.name = "Card_%s" % [str(player_hand.size())]
 	update_hand_positions()
 
