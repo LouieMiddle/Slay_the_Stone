@@ -1,6 +1,6 @@
 # 02: Turns, Energy and drawing
 
-Status: ready
+Status: done
 Blocked by: 01
 
 **What to build:** Bring in the scene-free `Battle` model (ADR 0003) and a controller in the main scene.
@@ -13,12 +13,12 @@ When the game starts, both **Decks** are shuffled and the player's **Turn** begi
 **End Turn** discards the player's **Hand** and loses unspent **Energy**. It then runs the **Enemy**'s **Turn**, in which the **Enemy** draws and immediately ends (it takes no actions yet), and starts the player's next **Turn**. Clicking the **Deck** no longer draws.
 
 ## Acceptance criteria
-- [ ] `Battle` starts with seeded shuffles and the player first. It has commands for starting and ending the **Turn**, and emits signals for draws, discards, reshuffles, **Energy** changes and **Turn** changes.
-- [ ] Start of **Turn**: **Energy** is set to 3, then 5 **Cards** are drawn.
-- [ ] Drawing reshuffles the **Discard Pile** into the **Deck** when the **Deck** runs out mid-draw, and draws fewer when both are empty.
-- [ ] End of **Turn**: the **Hand** goes to the **Discard Pile**, **Energy** is lost, and the other side's **Turn** starts.
-- [ ] The scene shows the player's **Hand**, **Deck** and **Discard Pile** counts, **Energy** as "remaining/3", a **Turn** banner and an **End Turn** button. All of it is driven by `Battle` signals.
-- [ ] The **Deck** is no longer clickable.
+- [x] `Battle` starts with seeded shuffles and the player first. It has commands for starting and ending the **Turn**, and emits signals for draws, discards, reshuffles, **Energy** changes and **Turn** changes.
+- [x] Start of **Turn**: **Energy** is set to 3, then 5 **Cards** are drawn.
+- [x] Drawing reshuffles the **Discard Pile** into the **Deck** when the **Deck** runs out mid-draw, and draws fewer when both are empty.
+- [x] End of **Turn**: the **Hand** goes to the **Discard Pile**, **Energy** is lost, and the other side's **Turn** starts.
+- [x] The scene shows the player's **Hand**, **Deck** and **Discard Pile** counts, **Energy** as "remaining/3", a **Turn** banner and an **End Turn** button. All of it is driven by `Battle` signals.
+- [x] The **Deck** is no longer clickable.
 
 ## Tests
 - `test_start_gives_player_five_cards_and_three_energy`
@@ -37,3 +37,7 @@ When the game starts, both **Decks** are shuffled and the player's **Turn** begi
 4. Clicking the **Deck** does nothing.
 
 ## Notes
+- **`Battle.SideId`, not `Side`:** Godot has a built-in global `Side` enum, so an enum named `Side` breaks typed parameters with a confusing "Battle.Side vs Side" parse error.
+- **Added test:** `test_end_turn_before_start_and_second_start_are_rejected`, because commands report success and change nothing on failure.
+- **New Cards join the right of the Hand** (`PlayerHand` appends), so view order matches `Battle`'s Hand order.
+- **Card Slots are still the old placeholder until ticket 05.** A Card dropped in a slot is still in the Battle's Hand, so it is discarded at End Turn. `Card.card_slot` records the slot so the controller can free it then; without that, slots stayed blocked after the first Turn.

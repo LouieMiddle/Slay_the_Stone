@@ -47,6 +47,7 @@ func finish_drag():
 		card_being_dragged.position = card_slot_found.position
 		card_being_dragged.collision_shape.disabled = true
 		card_slot_found.card_in_slot = true
+		card_being_dragged.card_slot = card_slot_found
 
 		player_hand.remove_card_from_hand(card_being_dragged)
 		player_hand.update_hand_positions()

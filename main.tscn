@@ -5,8 +5,10 @@
 [ext_resource type="Script" uid="uid://cv17ie8t8ev3f" path="res://Scripts/player_hand.gd" id="4_lquwl"]
 [ext_resource type="PackedScene" uid="uid://eddwy3wqkvkk" path="res://Scenes/Deck.tscn" id="5_lquwl"]
 [ext_resource type="Script" uid="uid://d2n52iutihskw" path="res://Scripts/input_manager.gd" id="7_272bh"]
+[ext_resource type="Script" uid="uid://d3aonaptvwh1f" path="res://Scripts/battle_controller.gd" id="8_bctrl"]
 
 [node name="Main" type="Node2D" unique_id=176182481]
+script = ExtResource("8_bctrl")
 
 [node name="CardManager" type="Node2D" parent="." unique_id=1691434467]
 script = ExtResource("1_0xm2m")
@@ -31,3 +33,38 @@ position = Vector2(675, 171)
 
 [node name="CardSlot4" parent="." unique_id=1262798149 instance=ExtResource("3_h2yge")]
 position = Vector2(896, 169)
+
+[node name="DiscardPileLabel" type="Label" parent="." unique_id=1903572214]
+offset_left = 57.0
+offset_top = 664.0
+offset_right = 257.0
+offset_bottom = 698.0
+theme_override_font_sizes/font_size = 22
+text = "Discard Pile: 0"
+
+[node name="EnergyLabel" type="Label" parent="." unique_id=1203857731]
+offset_left = 1080.0
+offset_top = 540.0
+offset_right = 1230.0
+offset_bottom = 595.0
+theme_override_font_sizes/font_size = 40
+text = "3/3"
+horizontal_alignment = 1
+
+[node name="EndTurnButton" type="Button" parent="." unique_id=640231875]
+offset_left = 1080.0
+offset_top = 610.0
+offset_right = 1230.0
+offset_bottom = 665.0
+theme_override_font_sizes/font_size = 24
+text = "End Turn"
+
+[node name="TurnBanner" type="Label" parent="." unique_id=287531904]
+z_index = 10
+offset_left = 440.0
+offset_top = 20.0
+offset_right = 840.0
+offset_bottom = 75.0
+theme_override_font_sizes/font_size = 40
+text = "Your Turn"
+horizontal_alignment = 1

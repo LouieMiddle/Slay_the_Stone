@@ -19,7 +19,7 @@ func _process(delta: float) -> void:
 
 
 func add_card_to_hand(card: Card) -> void:
-	player_hand.insert(0, card)
+	player_hand.append(card)
 	card.name = "Card_%s" % [str(player_hand.size())]
 	update_hand_positions()
 

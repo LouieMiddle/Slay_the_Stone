@@ -5,7 +5,6 @@ extends Node2D
 
 const COLLISION_MASK_CARD: int = 0b1
 const COLLISION_MASK_CARD_SLOT: int = 0b10
-const COLLISION_MASK_DECK = 0b100
 
 var card_manager: CardManager
 
@@ -32,10 +31,6 @@ func _input(event) -> void:
 	var card: Card = raycast_check_for_node(COLLISION_MASK_CARD)
 	if card:
 		card_manager.start_drag(card)
-
-	var deck: Deck = raycast_check_for_node(COLLISION_MASK_DECK)
-	if deck:
-		deck.draw_card()
 
 
 # TODO: get_global_mouse_position() replace with some kind of click position
