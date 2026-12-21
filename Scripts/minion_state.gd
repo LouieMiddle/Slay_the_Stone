@@ -5,6 +5,8 @@ extends RefCounted
 var card: MinionData
 var attack: int
 var health: int
+## Ready to attack: set at the start of its owner's Turn, cleared once it attacks.
+var can_attack: bool = false
 
 
 func _init(minion_card: MinionData) -> void:

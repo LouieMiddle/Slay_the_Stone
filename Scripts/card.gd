@@ -17,6 +17,8 @@ signal hovered_off
 			update_ui()
 
 var position_in_hand: Vector2
+## A Minion's Card on the Board: pressing it starts an Attack instead of a drag, and it ignores hover.
+var on_board: bool = false
 var body: CardBody
 
 

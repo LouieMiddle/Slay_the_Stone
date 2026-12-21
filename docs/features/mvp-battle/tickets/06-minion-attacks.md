@@ -1,6 +1,6 @@
 # 06: Minion Attacks and targeting Minions
 
-Status: ready
+Status: done
 Blocked by: 05
 
 **What to build:** **Minions** fight.
@@ -13,12 +13,12 @@ Blocked by: 05
 While the **Enemy** is still passive, a debug option on the controller (off by default; removed in 07) puts **Enemy** **Minions** on its row for playtesting.
 
 ## Acceptance criteria
-- [ ] `Battle` has an attack command, with a **Minion**'s slot and a target, that respects readiness: not on the **Turn** placed, and at most once per **Turn**.
-- [ ] Attacks deal the attacker's **Attack** to the target (**Hero** **Block** first). The target deals nothing back.
-- [ ] Defeated **Minions** leave the **Board** and go to their owner's **Discard Pile**; excess damage is lost.
-- [ ] Damage **Spells** can target enemy **Minions**.
-- [ ] Ready **Minions** are highlighted and unready ones dimmed, the attack arrow follows the cursor, valid targets highlight, damage numbers show, and defeated **Minions** fade out.
-- [ ] A debug option seeds **Enemy** **Minions**. It's off by default.
+- [x] `Battle` has an attack command, with a **Minion**'s slot and a target, that respects readiness: not on the **Turn** placed, and at most once per **Turn**.
+- [x] Attacks deal the attacker's **Attack** to the target (**Hero** **Block** first). The target deals nothing back.
+- [x] Defeated **Minions** leave the **Board** and go to their owner's **Discard Pile**; excess damage is lost.
+- [x] Damage **Spells** can target enemy **Minions**.
+- [x] Ready **Minions** are highlighted and unready ones dimmed, the attack arrow follows the cursor, valid targets highlight, damage numbers show, and defeated **Minions** fade out.
+- [x] A debug option seeds **Enemy** **Minions**. It's off by default.
 
 ## Tests
 - `test_minion_cannot_attack_on_turn_placed`
@@ -41,3 +41,9 @@ With the debug option on, giving the **Enemy** two Knights:
 5. Next **Turn**, attack the **Enemy** **Hero** with your Knight: 3 damage, taken from **Block** first if it has any.
 
 ## Notes
+- **`attack(side, slot, target)` takes a side**, unlike the design's `attack(slot, target)`, so attacking with the opponent's Minion can be expressed and rejected.
+- **Readiness is drawn deferred:** `turn_started` fires before Minions become ready (design rule 3 puts that last), so the controller redraws the Board after the whole start of Turn.
+- **`Minion.track()` uses a method connection, not a lambda**, so a freed Board view (after a defeat) disconnects itself from `Battle`.
+- **Board Cards keep their collision** (for pressing to attack) but ignore hover, so they don't blow up to Hand size.
+- **The debug option is `BattleController.debug_enemy_minions` + `Battle.debug_place_minion`**; both go in ticket 07. After changing scripts outside the editor, use Project → Reload Current Project or new exports don't appear in the Inspector.
+- **Watch for the editor saving playtest values:** it saved `debug_enemy_minions = 2` into `main.tscn`, which was removed before committing.

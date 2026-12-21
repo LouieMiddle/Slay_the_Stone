@@ -27,10 +27,14 @@ func _input(event) -> void:
 	if not (event.is_pressed()):
 		if card_manager.card_being_dragged:
 			card_manager.finish_drag()
+		elif card_manager.attacker:
+			card_manager.finish_attack()
 		return
 
 	var card: Card = raycast_check_for_node(COLLISION_MASK_CARD)
-	if card:
+	if card and card.on_board:
+		card_manager.start_attack(card)
+	elif card:
 		card_manager.start_drag(card)
 
 

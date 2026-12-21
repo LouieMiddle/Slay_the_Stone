@@ -23,6 +23,9 @@ signal energy_changed(side: SideId, energy: int)
 signal damage_taken(target: BattleTarget, amount: int, blocked: int)
 signal block_changed(side: SideId, block: int)
 signal minion_placed(side: SideId, slot: int, minion: MinionState)
+signal minion_attacked(side: SideId, slot: int, target: BattleTarget)
+## The Minion left the Board at 0 Health or less; its Card is now in its owner's Discard Pile.
+signal minion_defeated(side: SideId, slot: int, card: MinionData)
 ## A Hero reached 0 Health or less. Every command is rejected from now on.
 signal battle_ended(winner: SideId)
 
@@ -96,6 +99,30 @@ func play_card(hand_index: int, target: BattleTarget = null) -> bool:
 	return true
 
 
+## The active side's Minion in slot attacks target once this Turn, dealing its Attack. Only the attacker deals damage.
+func attack(side: SideId, slot: int, target: BattleTarget) -> bool:
+	if not can_attack(side, slot):
+		return false
+	if not attack_targets(side, slot).any(func(valid: BattleTarget) -> bool: return valid.equals(target)):
+		return false
+	var minion: MinionState = _sides[side].board[slot]
+	minion.can_attack = false
+	minion_attacked.emit(side, slot, target)
+	_deal_damage(target, minion.attack)
+	return true
+
+
+## DEBUG, for playtesting Attacks while the Enemy is passive (removed in ticket 07): puts a Minion straight
+## into an empty Card Slot, with no Card, Cost or Turn involved.
+func debug_place_minion(side: SideId, slot: int, card: MinionData) -> bool:
+	if _sides[side].board[slot] != null:
+		return false
+	var minion := MinionState.new(card)
+	_sides[side].board[slot] = minion
+	minion_placed.emit(side, slot, minion)
+	return true
+
+
 ## Whose Turn it is.
 func active_side() -> SideId:
 	return _active_side
@@ -114,6 +141,23 @@ func can_play(hand_index: int) -> bool:
 	return true
 
 
+## Whether the Minion in side's slot can attack now: it's that side's Turn and the Minion is ready.
+func can_attack(side: SideId, slot: int) -> bool:
+	if not _started or _over or side != _active_side or slot < 0 or slot >= BOARD_SIZE:
+		return false
+	var minion: MinionState = _sides[side].board[slot]
+	return minion != null and minion.can_attack
+
+
+## What the Minion in side's slot can attack: the enemy Hero and enemy Minions.
+func attack_targets(side: SideId, slot: int) -> Array[BattleTarget]:
+	var targets: Array[BattleTarget] = []
+	if can_attack(side, slot):
+		targets.append(BattleTarget.hero(_other(side)))
+		targets.append_array(_enemy_minion_targets(side))
+	return targets
+
+
 ## What the Card at hand_index of the active side's Hand can be aimed at. Empty for a Card with no target.
 func valid_targets(hand_index: int) -> Array[BattleTarget]:
 	var targets: Array[BattleTarget] = []
@@ -125,6 +169,7 @@ func valid_targets(hand_index: int) -> Array[BattleTarget]:
 				targets.append(BattleTarget.slot(_active_side, slot))
 	elif card.needs_target():
 		targets.append(BattleTarget.hero(_other(_active_side)))
+		targets.append_array(_enemy_minion_targets(_active_side))
 	return targets
 
 
@@ -177,6 +222,9 @@ func _start_turn(side: SideId) -> void:
 	energy_changed.emit(side, battle_side.energy)
 	for i in HAND_SIZE:
 		_draw(side)
+	for minion: MinionState in battle_side.board:
+		if minion != null:
+			minion.can_attack = true
 
 
 func _draw(side: SideId) -> void:
@@ -200,7 +248,20 @@ func _is_legal_target(hand_index: int, target: BattleTarget) -> bool:
 	return valid_targets(hand_index).any(func(valid: BattleTarget) -> bool: return valid.equals(target))
 
 
+## Occupied Card Slots on the other side's row.
+func _enemy_minion_targets(side: SideId) -> Array[BattleTarget]:
+	var targets: Array[BattleTarget] = []
+	var enemy_side: SideId = _other(side)
+	for slot in BOARD_SIZE:
+		if _sides[enemy_side].board[slot] != null:
+			targets.append(BattleTarget.slot(enemy_side, slot))
+	return targets
+
+
 func _deal_damage(target: BattleTarget, amount: int) -> void:
+	if not target.is_hero():
+		_damage_minion(target, amount)
+		return
 	var battle_side: BattleSide = _sides[target.side]
 	var blocked: int = mini(battle_side.hero_block, amount)
 	battle_side.hero_block -= blocked
@@ -212,6 +273,18 @@ func _deal_damage(target: BattleTarget, amount: int) -> void:
 		_over = true
 		_winner = _other(target.side)
 		battle_ended.emit(_winner)
+
+
+func _damage_minion(target: BattleTarget, amount: int) -> void:
+	var minion: MinionState = _sides[target.side].board[target.slot_index]
+	minion.health -= amount
+	damage_taken.emit(target, amount, 0)
+	# Excess damage is lost: it never carries over to the Hero
+	if minion.health <= 0:
+		var battle_side: BattleSide = _sides[target.side]
+		battle_side.board[target.slot_index] = null
+		battle_side.discard_pile.append(minion.card)
+		minion_defeated.emit(target.side, target.slot_index, minion.card)
 
 
 func _gain_block(side: SideId, amount: int) -> void:

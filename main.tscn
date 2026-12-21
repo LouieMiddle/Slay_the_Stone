@@ -19,7 +19,6 @@ script = ExtResource("1_0xm2m")
 position = Vector2(280, 100)
 scale = Vector2(0.7, 0.7)
 side = 1
-index = 0
 
 [node name="EnemySlot1" parent="." unique_id=648563996 instance=ExtResource("3_h2yge")]
 position = Vector2(420, 100)
@@ -48,31 +47,25 @@ index = 4
 [node name="PlayerSlot0" parent="." unique_id=1582723311 instance=ExtResource("3_h2yge")]
 position = Vector2(280, 290)
 scale = Vector2(0.7, 0.7)
-side = 0
-index = 0
 
 [node name="PlayerSlot1" parent="." unique_id=1907131032 instance=ExtResource("3_h2yge")]
 position = Vector2(420, 290)
 scale = Vector2(0.7, 0.7)
-side = 0
 index = 1
 
 [node name="PlayerSlot2" parent="." unique_id=1688920084 instance=ExtResource("3_h2yge")]
 position = Vector2(560, 290)
 scale = Vector2(0.7, 0.7)
-side = 0
 index = 2
 
 [node name="PlayerSlot3" parent="." unique_id=1500227407 instance=ExtResource("3_h2yge")]
 position = Vector2(700, 290)
 scale = Vector2(0.7, 0.7)
-side = 0
 index = 3
 
 [node name="PlayerSlot4" parent="." unique_id=1238251922 instance=ExtResource("3_h2yge")]
 position = Vector2(840, 290)
 scale = Vector2(0.7, 0.7)
-side = 0
 index = 4
 
 [node name="PlayerHand" type="Node2D" parent="." unique_id=1784342727]

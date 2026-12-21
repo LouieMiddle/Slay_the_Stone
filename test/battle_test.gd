@@ -1,5 +1,5 @@
 extends GdUnitTestSuite
-## Battle turn flow, drawing, playing Cards and winning (design rules 2-8, 10, 12 and 13).
+## Battle turn flow, drawing, playing Cards, Attacks and winning (design rules 2-13).
 
 const SEED: int = 1234
 
@@ -409,6 +409,128 @@ func test_placing_minion_does_not_change_card_resource() -> void:
 	assert_int(battle.minion(Battle.SideId.PLAYER, 1).health).is_equal(3)
 
 
+func test_minion_cannot_attack_on_turn_placed() -> void:
+	var battle := _battle_of(_cards(10, _knight), _cards(10, _guard))
+	battle.start()
+	battle.play_card(0, BattleTarget.slot(Battle.SideId.PLAYER, 0))
+
+	assert_bool(battle.can_attack(Battle.SideId.PLAYER, 0)).is_false()
+	assert_bool(battle.attack(Battle.SideId.PLAYER, 0, BattleTarget.hero(Battle.SideId.ENEMY))).is_false()
+
+	assert_int(battle.hero_health(Battle.SideId.ENEMY)).is_equal(30)
+
+
+func test_minion_can_attack_on_owners_next_turn() -> void:
+	var battle := _battle_of(_cards(10, _knight), _cards(10, _guard))
+	battle.start()
+	battle.play_card(0, BattleTarget.slot(Battle.SideId.PLAYER, 0))
+	battle.end_turn()
+	battle.end_turn()
+
+	assert_bool(battle.can_attack(Battle.SideId.PLAYER, 0)).is_true()
+	assert_bool(battle.attack(Battle.SideId.PLAYER, 0, BattleTarget.hero(Battle.SideId.ENEMY))).is_true()
+
+	assert_int(battle.hero_health(Battle.SideId.ENEMY)).is_equal(27)
+
+
+func test_minion_attacks_at_most_once_per_turn() -> void:
+	var battle := _battle_of(_cards(10, _knight), _cards(10, _guard))
+	battle.start()
+	battle.play_card(0, BattleTarget.slot(Battle.SideId.PLAYER, 0))
+	battle.end_turn()
+	battle.end_turn()
+	battle.attack(Battle.SideId.PLAYER, 0, BattleTarget.hero(Battle.SideId.ENEMY))
+
+	assert_bool(battle.can_attack(Battle.SideId.PLAYER, 0)).is_false()
+	assert_bool(battle.attack(Battle.SideId.PLAYER, 0, BattleTarget.hero(Battle.SideId.ENEMY))).is_false()
+
+	assert_int(battle.hero_health(Battle.SideId.ENEMY)).is_equal(27)
+
+
+func test_attack_damages_only_the_target() -> void:
+	var battle := _battle_of(_cards(10, _knight), _cards(10, _minion.bind(2, 5)))
+	_place_ready_player_knight_facing_enemy_minion(battle)
+
+	assert_bool(battle.attack(Battle.SideId.PLAYER, 0, BattleTarget.slot(Battle.SideId.ENEMY, 0))).is_true()
+
+	assert_int(battle.minion(Battle.SideId.ENEMY, 0).health).is_equal(2)
+	assert_int(battle.minion(Battle.SideId.PLAYER, 0).health).is_equal(3)
+	assert_int(battle.hero_health(Battle.SideId.ENEMY)).is_equal(30)
+
+
+func test_attack_on_hero_hits_block_first() -> void:
+	var battle := _battle_of(_cards(10, _knight), _cards(10, _guard))
+	battle.start()
+	battle.play_card(0, BattleTarget.slot(Battle.SideId.PLAYER, 0))
+	battle.end_turn()
+	battle.play_card(0)
+	battle.end_turn()
+
+	battle.attack(Battle.SideId.PLAYER, 0, BattleTarget.hero(Battle.SideId.ENEMY))
+
+	assert_int(battle.hero_block(Battle.SideId.ENEMY)).is_equal(2)
+	assert_int(battle.hero_health(Battle.SideId.ENEMY)).is_equal(30)
+
+
+func test_minion_at_zero_health_goes_to_discard_pile() -> void:
+	var battle := _battle_of(_cards(10, _knight), _cards(10, _minion.bind(1, 3)))
+	_place_ready_player_knight_facing_enemy_minion(battle)
+	var discards_before: int = battle.discard_count(Battle.SideId.ENEMY)
+	var defeated: Array = []
+	battle.minion_defeated.connect(
+		func(side: Battle.SideId, slot: int, card: MinionData) -> void: defeated.append([side, slot, card.card_name])
+	)
+
+	battle.attack(Battle.SideId.PLAYER, 0, BattleTarget.slot(Battle.SideId.ENEMY, 0))
+
+	assert_object(battle.minion(Battle.SideId.ENEMY, 0)).is_null()
+	assert_int(battle.discard_count(Battle.SideId.ENEMY)).is_equal(discards_before + 1)
+	assert_array(defeated).is_equal([[Battle.SideId.ENEMY, 0, "Minion 1/3"]])
+
+
+func test_excess_damage_on_minion_is_lost() -> void:
+	var battle := _battle_of(_cards(10, _minion.bind(5, 5)), _cards(10, _minion.bind(1, 3)))
+	_place_ready_player_knight_facing_enemy_minion(battle)
+
+	battle.attack(Battle.SideId.PLAYER, 0, BattleTarget.slot(Battle.SideId.ENEMY, 0))
+
+	# 5 Attack into a 3-Health Minion: the extra 2 doesn't reach the Hero.
+	assert_object(battle.minion(Battle.SideId.ENEMY, 0)).is_null()
+	assert_int(battle.hero_health(Battle.SideId.ENEMY)).is_equal(30)
+	assert_int(battle.hero_block(Battle.SideId.ENEMY)).is_equal(0)
+
+
+func test_attacking_with_opponents_minion_or_empty_slot_is_rejected() -> void:
+	var battle := _battle_of(_cards(10, _knight), _cards(10, _minion.bind(1, 3)))
+	_place_ready_player_knight_facing_enemy_minion(battle)
+	battle.end_turn()
+	battle.end_turn()  # Both Minions have now been through their owner's start of Turn
+
+	assert_bool(battle.attack(Battle.SideId.ENEMY, 0, BattleTarget.hero(Battle.SideId.PLAYER))).is_false()
+	assert_bool(battle.attack(Battle.SideId.PLAYER, 1, BattleTarget.hero(Battle.SideId.ENEMY))).is_false()
+	assert_bool(battle.attack(Battle.SideId.PLAYER, 0, BattleTarget.hero(Battle.SideId.PLAYER))).is_false()
+	assert_bool(battle.attack(Battle.SideId.PLAYER, 0, BattleTarget.slot(Battle.SideId.ENEMY, 3))).is_false()
+
+	assert_int(battle.hero_health(Battle.SideId.PLAYER)).is_equal(30)
+	assert_int(battle.hero_health(Battle.SideId.ENEMY)).is_equal(30)
+	assert_bool(battle.can_attack(Battle.SideId.PLAYER, 0)).is_true()
+
+
+func test_damage_spell_can_defeat_enemy_minion() -> void:
+	var battle := _battle_of(_cards(10, _slash), _cards(10, _knight))
+	battle.start()
+	battle.end_turn()
+	battle.play_card(0, BattleTarget.slot(Battle.SideId.ENEMY, 2))
+	battle.end_turn()
+
+	assert_bool(battle.play_card(0, BattleTarget.slot(Battle.SideId.ENEMY, 2))).is_true()
+
+	assert_object(battle.minion(Battle.SideId.ENEMY, 2)).is_null()
+	assert_int(battle.hero_health(Battle.SideId.ENEMY)).is_equal(30)
+	# An empty enemy Card Slot is not a target.
+	assert_bool(battle.play_card(0, BattleTarget.slot(Battle.SideId.ENEMY, 2))).is_false()
+
+
 ## A Battle whose Decks hold the given numbers of distinct test Cards.
 func _battle(player_cards: int, enemy_cards: int, seed: int = SEED) -> Battle:
 	var rng := RandomNumberGenerator.new()
@@ -481,3 +603,23 @@ func _knight() -> MinionData:
 	minion.attack = 3
 	minion.health = 3
 	return minion
+
+
+## A Minion costing 1 with the given Attack and Health.
+func _minion(attack: int, health: int) -> MinionData:
+	var minion := _knight()
+	minion.card_name = "Minion %d/%d" % [attack, health]
+	minion.cost = 1
+	minion.attack = attack
+	minion.health = health
+	return minion
+
+
+## Player places a Minion in slot 0, the Enemy places one in its slot 0, and it's the player's Turn again
+## with their Minion ready.
+func _place_ready_player_knight_facing_enemy_minion(battle: Battle) -> void:
+	battle.start()
+	battle.play_card(0, BattleTarget.slot(Battle.SideId.PLAYER, 0))
+	battle.end_turn()
+	battle.play_card(0, BattleTarget.slot(Battle.SideId.ENEMY, 0))
+	battle.end_turn()
