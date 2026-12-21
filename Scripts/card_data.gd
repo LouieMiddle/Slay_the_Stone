@@ -12,6 +12,6 @@ func get_body_scene() -> PackedScene:
 	return null
 
 
-## Whether playing this Card needs a target (an enemy Minion or Hero).
+## Whether playing this Card needs a target: a Card Slot for a Minion, an enemy Minion or Hero for a Damage Spell.
 func needs_target() -> bool:
 	return false

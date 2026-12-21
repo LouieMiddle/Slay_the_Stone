@@ -5,20 +5,24 @@ extends RefCounted
 const HAND_SIZE: int = 5
 const ENERGY_PER_TURN: int = 3
 const HERO_HEALTH: int = 30
+## Card Slots in each side's Board row.
+const BOARD_SIZE: int = 5
 
 signal turn_started(side: SideId)
 signal turn_ended(side: SideId)
 signal card_drawn(side: SideId, card: CardData)
 ## The Card at the front of the side's Hand went to its Discard Pile.
 signal card_discarded(side: SideId, card: CardData)
-## The Card at hand_index of the side's Hand was played; it has resolved and gone to the Discard Pile.
-signal card_played(side: SideId, hand_index: int, card: CardData)
+## The Card at hand_index of the side's Hand was played at target (null for none) and has resolved:
+## a Spell is in the Discard Pile, a Minion on the Board.
+signal card_played(side: SideId, hand_index: int, card: CardData, target: BattleTarget)
 ## The side's Discard Pile was shuffled into a new Deck.
 signal deck_reshuffled(side: SideId)
 signal energy_changed(side: SideId, energy: int)
 ## blocked is how much of amount the Hero's Block absorbed.
 signal damage_taken(target: BattleTarget, amount: int, blocked: int)
 signal block_changed(side: SideId, block: int)
+signal minion_placed(side: SideId, slot: int, minion: MinionState)
 ## A Hero reached 0 Health or less. Every command is rejected from now on.
 signal battle_ended(winner: SideId)
 
@@ -77,13 +81,18 @@ func play_card(hand_index: int, target: BattleTarget = null) -> bool:
 	battle_side.hand.remove_at(hand_index)
 	battle_side.energy -= card.cost
 	energy_changed.emit(side, battle_side.energy)
-	var spell := card as SpellData
-	if spell.damage > 0:
-		_deal_damage(target, spell.damage)
-	if spell.block > 0:
-		_gain_block(side, spell.block)
-	battle_side.discard_pile.append(card)
-	card_played.emit(side, hand_index, card)
+	if card is MinionData:
+		var minion := MinionState.new(card)
+		battle_side.board[target.slot_index] = minion
+		minion_placed.emit(side, target.slot_index, minion)
+	else:
+		var spell := card as SpellData
+		if spell.damage > 0:
+			_deal_damage(target, spell.damage)
+		if spell.block > 0:
+			_gain_block(side, spell.block)
+		battle_side.discard_pile.append(card)
+	card_played.emit(side, hand_index, card, target)
 	return true
 
 
@@ -102,15 +111,19 @@ func can_play(hand_index: int) -> bool:
 		return false
 	if card.needs_target():
 		return not valid_targets(hand_index).is_empty()
-	# Minions can't be placed until Battle has Card Slots (ticket 05)
-	return card is SpellData
+	return true
 
 
 ## What the Card at hand_index of the active side's Hand can be aimed at. Empty for a Card with no target.
 func valid_targets(hand_index: int) -> Array[BattleTarget]:
 	var targets: Array[BattleTarget] = []
 	var card: CardData = _sides[_active_side].hand[hand_index]
-	if card.needs_target():
+	if card is MinionData:
+		var board: Array[MinionState] = _sides[_active_side].board
+		for slot in BOARD_SIZE:
+			if board[slot] == null:
+				targets.append(BattleTarget.slot(_active_side, slot))
+	elif card.needs_target():
 		targets.append(BattleTarget.hero(_other(_active_side)))
 	return targets
 
@@ -122,6 +135,11 @@ func is_over() -> bool:
 ## The side that won. Only meaningful once is_over().
 func winner() -> SideId:
 	return _winner
+
+
+## The Minion in a side's Card Slot, or null if it's empty.
+func minion(side: SideId, slot: int) -> MinionState:
+	return _sides[side].board[slot]
 
 
 func hand(side: SideId) -> Array[CardData]:

@@ -1,14 +1,16 @@
 class_name CardSlot
 extends Node2D
+## One Card Slot on the Board. Which Minion is in it lives in Battle, not here.
 
-var card_in_slot: bool = false
+const HIGHLIGHT_COLOR: Color = Color(1, 0.85, 0.3)
+
+@export var side: Battle.SideId = Battle.SideId.PLAYER
+## Position in its side's row, 0 (left) to 4 (right).
+@export_range(0, 4) var index: int = 0
+
+@onready var image: Sprite2D = $CardSlotImage
 
 
-# Called when the node enters the scene tree for the first time.
-func _ready() -> void:
-	pass # Replace with function body.
-
-
-# Called every frame. 'delta' is the elapsed time since the previous frame.
-func _process(delta: float) -> void:
-	pass
+## Marks this slot as a valid place to drop the dragged Card.
+func set_highlighted(highlighted: bool) -> void:
+	image.modulate = HIGHLIGHT_COLOR if highlighted else Color.WHITE

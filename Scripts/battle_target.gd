@@ -6,7 +6,7 @@ const HERO: int = -1
 
 var side: Battle.SideId
 ## A Card Slot index (0-4), or HERO.
-var slot: int = HERO
+var slot_index: int = HERO
 
 
 static func hero(target_side: Battle.SideId) -> BattleTarget:
@@ -15,9 +15,16 @@ static func hero(target_side: Battle.SideId) -> BattleTarget:
 	return target
 
 
+static func slot(target_side: Battle.SideId, index: int) -> BattleTarget:
+	var target := BattleTarget.new()
+	target.side = target_side
+	target.slot_index = index
+	return target
+
+
 func is_hero() -> bool:
-	return slot == HERO
+	return slot_index == HERO
 
 
 func equals(other: BattleTarget) -> bool:
-	return other != null and other.side == side and other.slot == slot
+	return other != null and other.side == side and other.slot_index == slot_index

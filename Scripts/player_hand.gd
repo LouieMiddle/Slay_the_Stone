@@ -2,7 +2,7 @@ class_name PlayerHand
 extends Node2D
 
 const CARD_WIDTH = 100
-const HAND_Y_POSITION = 500
+const HAND_Y_POSITION = 560
 
 var player_hand: Array[Card] = []
 var center_screen: Vector2

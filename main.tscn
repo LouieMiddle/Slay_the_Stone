@@ -15,8 +15,65 @@ script = ExtResource("8_bctrl")
 [node name="CardManager" type="Node2D" parent="." unique_id=1691434467]
 script = ExtResource("1_0xm2m")
 
-[node name="CardSlot" parent="." unique_id=1437275577 instance=ExtResource("3_h2yge")]
-position = Vector2(463, 172)
+[node name="EnemySlot0" parent="." unique_id=1437671202 instance=ExtResource("3_h2yge")]
+position = Vector2(280, 100)
+scale = Vector2(0.7, 0.7)
+side = 1
+index = 0
+
+[node name="EnemySlot1" parent="." unique_id=648563996 instance=ExtResource("3_h2yge")]
+position = Vector2(420, 100)
+scale = Vector2(0.7, 0.7)
+side = 1
+index = 1
+
+[node name="EnemySlot2" parent="." unique_id=1692975436 instance=ExtResource("3_h2yge")]
+position = Vector2(560, 100)
+scale = Vector2(0.7, 0.7)
+side = 1
+index = 2
+
+[node name="EnemySlot3" parent="." unique_id=869949150 instance=ExtResource("3_h2yge")]
+position = Vector2(700, 100)
+scale = Vector2(0.7, 0.7)
+side = 1
+index = 3
+
+[node name="EnemySlot4" parent="." unique_id=1807665179 instance=ExtResource("3_h2yge")]
+position = Vector2(840, 100)
+scale = Vector2(0.7, 0.7)
+side = 1
+index = 4
+
+[node name="PlayerSlot0" parent="." unique_id=1582723311 instance=ExtResource("3_h2yge")]
+position = Vector2(280, 290)
+scale = Vector2(0.7, 0.7)
+side = 0
+index = 0
+
+[node name="PlayerSlot1" parent="." unique_id=1907131032 instance=ExtResource("3_h2yge")]
+position = Vector2(420, 290)
+scale = Vector2(0.7, 0.7)
+side = 0
+index = 1
+
+[node name="PlayerSlot2" parent="." unique_id=1688920084 instance=ExtResource("3_h2yge")]
+position = Vector2(560, 290)
+scale = Vector2(0.7, 0.7)
+side = 0
+index = 2
+
+[node name="PlayerSlot3" parent="." unique_id=1500227407 instance=ExtResource("3_h2yge")]
+position = Vector2(700, 290)
+scale = Vector2(0.7, 0.7)
+side = 0
+index = 3
+
+[node name="PlayerSlot4" parent="." unique_id=1238251922 instance=ExtResource("3_h2yge")]
+position = Vector2(840, 290)
+scale = Vector2(0.7, 0.7)
+side = 0
+index = 4
 
 [node name="PlayerHand" type="Node2D" parent="." unique_id=1784342727]
 script = ExtResource("4_lquwl")
@@ -26,15 +83,6 @@ position = Vector2(147, 526)
 
 [node name="InputManager" type="Node2D" parent="." unique_id=1795210422]
 script = ExtResource("7_272bh")
-
-[node name="CardSlot2" parent="." unique_id=1735422543 instance=ExtResource("3_h2yge")]
-position = Vector2(251, 171)
-
-[node name="CardSlot3" parent="." unique_id=23635637 instance=ExtResource("3_h2yge")]
-position = Vector2(675, 171)
-
-[node name="CardSlot4" parent="." unique_id=1262798149 instance=ExtResource("3_h2yge")]
-position = Vector2(896, 169)
 
 [node name="DiscardPileLabel" type="Label" parent="." unique_id=1903572214]
 offset_left = 57.0
@@ -63,13 +111,12 @@ text = "End Turn"
 
 [node name="TurnBanner" type="Label" parent="." unique_id=287531904]
 z_index = 10
-offset_left = 440.0
-offset_top = 20.0
-offset_right = 840.0
-offset_bottom = 75.0
-theme_override_font_sizes/font_size = 40
+offset_left = 10.0
+offset_top = 10.0
+offset_right = 210.0
+offset_bottom = 55.0
+theme_override_font_sizes/font_size = 32
 text = "Your Turn"
-horizontal_alignment = 1
 
 [node name="EnemyHero" parent="." unique_id=1428390117 instance=ExtResource("9_hero")]
 position = Vector2(1150, 110)

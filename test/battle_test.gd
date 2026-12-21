@@ -1,5 +1,5 @@
 extends GdUnitTestSuite
-## Battle turn flow, drawing, playing Spells and winning (design rules 2-7, 10, 12 and 13).
+## Battle turn flow, drawing, playing Cards and winning (design rules 2-8, 10, 12 and 13).
 
 const SEED: int = 1234
 
@@ -215,7 +215,7 @@ func test_played_spell_goes_to_discard_pile() -> void:
 	battle.start()
 	var played: Array = []
 	battle.card_played.connect(
-		func(side: Battle.SideId, hand_index: int, card: CardData) -> void: played.append([side, hand_index])
+		func(side: Battle.SideId, hand_index: int, _card: CardData, _target: BattleTarget) -> void: played.append([side, hand_index])
 	)
 
 	battle.play_card(2, BattleTarget.hero(Battle.SideId.ENEMY))
@@ -315,6 +315,100 @@ func test_commands_after_end_are_rejected() -> void:
 	assert_array(turns_started).is_empty()
 
 
+func test_minion_is_placed_into_chosen_empty_slot() -> void:
+	var battle := _battle_of(_cards(10, _knight), _cards(10, _slash))
+	battle.start()
+	var placed: Array = []
+	battle.minion_placed.connect(
+		func(side: Battle.SideId, slot: int, _minion: MinionState) -> void: placed.append([side, slot])
+	)
+
+	assert_bool(battle.play_card(0, BattleTarget.slot(Battle.SideId.PLAYER, 2))).is_true()
+
+	assert_object(battle.minion(Battle.SideId.PLAYER, 2)).is_not_null()
+	for empty_slot: int in [0, 1, 3, 4]:
+		assert_object(battle.minion(Battle.SideId.PLAYER, empty_slot)).is_null()
+	assert_array(placed).is_equal([[Battle.SideId.PLAYER, 2]])
+	assert_int(battle.energy(Battle.SideId.PLAYER)).is_equal(1)
+	assert_int(battle.hand(Battle.SideId.PLAYER).size()).is_equal(4)
+	# A Minion stays on the Board: it doesn't go to the Discard Pile.
+	assert_int(battle.discard_count(Battle.SideId.PLAYER)).is_equal(0)
+
+
+func test_placed_minion_has_printed_attack_and_health() -> void:
+	var battle := _battle_of(_cards(10, _knight), _cards(10, _slash))
+	battle.start()
+
+	battle.play_card(0, BattleTarget.slot(Battle.SideId.PLAYER, 0))
+
+	var minion: MinionState = battle.minion(Battle.SideId.PLAYER, 0)
+	assert_int(minion.attack).is_equal(3)
+	assert_int(minion.health).is_equal(3)
+	assert_str(minion.card.card_name).is_equal("Knight")
+
+
+func test_minion_into_occupied_slot_is_rejected() -> void:
+	var cheap_knight := _knight()
+	cheap_knight.cost = 1
+	var battle := _battle_of(_cards(10, func() -> MinionData: return cheap_knight), _cards(10, _slash))
+	battle.start()
+	battle.play_card(0, BattleTarget.slot(Battle.SideId.PLAYER, 1))
+	var first: MinionState = battle.minion(Battle.SideId.PLAYER, 1)
+
+	assert_bool(battle.play_card(0, BattleTarget.slot(Battle.SideId.PLAYER, 1))).is_false()
+
+	assert_object(battle.minion(Battle.SideId.PLAYER, 1)).is_same(first)
+	assert_int(battle.energy(Battle.SideId.PLAYER)).is_equal(2)
+	assert_int(battle.hand(Battle.SideId.PLAYER).size()).is_equal(4)
+
+
+func test_minion_with_full_row_is_rejected() -> void:
+	var battle := _battle_of(_cards(10, _knight), _cards(10, _slash))
+	battle.start()
+	for slot in 5:
+		battle.play_card(0, BattleTarget.slot(Battle.SideId.PLAYER, slot))
+		battle.end_turn()
+		battle.end_turn()
+
+	assert_bool(battle.can_play(0)).is_false()
+	assert_array(battle.valid_targets(0)).is_empty()
+	for slot in 5:
+		assert_bool(battle.play_card(0, BattleTarget.slot(Battle.SideId.PLAYER, slot))).is_false()
+	assert_int(battle.energy(Battle.SideId.PLAYER)).is_equal(3)
+
+
+func test_minion_onto_enemy_row_is_rejected() -> void:
+	var battle := _battle_of(_cards(10, _knight), _cards(10, _slash))
+	battle.start()
+
+	assert_bool(battle.play_card(0, BattleTarget.slot(Battle.SideId.ENEMY, 0))).is_false()
+	assert_bool(battle.play_card(0, BattleTarget.hero(Battle.SideId.ENEMY))).is_false()
+	assert_bool(battle.play_card(0)).is_false()
+
+	assert_object(battle.minion(Battle.SideId.ENEMY, 0)).is_null()
+	assert_int(battle.energy(Battle.SideId.PLAYER)).is_equal(3)
+	assert_int(battle.hand(Battle.SideId.PLAYER).size()).is_equal(5)
+
+
+func test_placing_minion_does_not_change_card_resource() -> void:
+	var knight := _knight()
+	var battle := _battle_of(_cards(10, func() -> MinionData: return knight), _cards(10, _slash))
+	battle.start()
+	battle.end_turn()
+	battle.end_turn()
+	battle.play_card(0, BattleTarget.slot(Battle.SideId.PLAYER, 0))
+	battle.end_turn()
+	battle.end_turn()
+	battle.play_card(0, BattleTarget.slot(Battle.SideId.PLAYER, 1))
+
+	# Damage to one Minion (applied directly, as Attacks don't exist yet) touches only its own state.
+	battle.minion(Battle.SideId.PLAYER, 0).health -= 2
+
+	assert_int(knight.health).is_equal(3)
+	assert_int(knight.attack).is_equal(3)
+	assert_int(battle.minion(Battle.SideId.PLAYER, 1).health).is_equal(3)
+
+
 ## A Battle whose Decks hold the given numbers of distinct test Cards.
 func _battle(player_cards: int, enemy_cards: int, seed: int = SEED) -> Battle:
 	var rng := RandomNumberGenerator.new()
@@ -377,3 +471,13 @@ func _finisher(damage: int) -> SpellData:
 	spell.card_name = "Finisher"
 	spell.damage = damage
 	return spell
+
+
+## Like Knight: Cost 2, 3 Attack / 3 Health.
+func _knight() -> MinionData:
+	var minion := MinionData.new()
+	minion.card_name = "Knight"
+	minion.cost = 2
+	minion.attack = 3
+	minion.health = 3
+	return minion

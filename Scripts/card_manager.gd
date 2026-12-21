@@ -3,8 +3,8 @@ extends Node2D
 ## Drags Hand Cards with the mouse and highlights the hovered one. It doesn't decide what a drop does.
 
 signal drag_started(card: Card)
-## hero_view is the Hero view under the mouse, or null.
-signal card_dropped(card: Card, hero_view: HeroView)
+## hero_view and card_slot are what's under the mouse, or null.
+signal card_dropped(card: Card, hero_view: HeroView, card_slot: CardSlot)
 
 var screen_size: Vector2
 var card_being_dragged: Card
@@ -50,7 +50,8 @@ func finish_drag() -> void:
 	card.scale = Vector2(1.05, 1.05)
 	card_being_dragged = null
 	var hero_view: HeroView = input_manager.raycast_check_for_node(input_manager.COLLISION_MASK_HERO)
-	card_dropped.emit(card, hero_view)
+	var card_slot: CardSlot = input_manager.raycast_check_for_node(input_manager.COLLISION_MASK_CARD_SLOT)
+	card_dropped.emit(card, hero_view, card_slot)
 
 
 func on_hovered_over_card(card: Card) -> void:

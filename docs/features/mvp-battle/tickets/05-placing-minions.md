@@ -1,6 +1,6 @@
 # 05: Placing Minions on the Board
 
-Status: ready
+Status: done
 Blocked by: 03
 
 **What to build:** The **Board** gets two rows of five **Card Slots**, the **Enemy**'s row above the player's, laid out to fit 1280×720 with **Minions** shown at about 55% scale.
@@ -10,12 +10,12 @@ Blocked by: 03
 - The **Card Slot** no longer tracks whether it's occupied; the `Battle` **Board** does.
 
 ## Acceptance criteria
-- [ ] `Battle` places a **Minion** from **Hand** into a chosen empty slot on its owner's row, creating a `MinionState` with its printed **Attack** and **Health**.
-- [ ] Occupied slots, a full row and the opponent's row are rejected.
-- [ ] The scene shows five **Card Slots** per side, in the agreed layout.
-- [ ] A placed **Minion** shows current **Attack** and **Health** from its `MinionState`.
-- [ ] **Minion** **Cards** grey out when the player's row is full.
-- [ ] The **Card Slot** holds no occupancy state.
+- [x] `Battle` places a **Minion** from **Hand** into a chosen empty slot on its owner's row, creating a `MinionState` with its printed **Attack** and **Health**.
+- [x] Occupied slots, a full row and the opponent's row are rejected.
+- [x] The scene shows five **Card Slots** per side, in the agreed layout.
+- [x] A placed **Minion** shows current **Attack** and **Health** from its `MinionState`.
+- [x] **Minion** **Cards** grey out when the player's row is full.
+- [x] The **Card Slot** holds no occupancy state.
 
 ## Tests
 - `test_minion_is_placed_into_chosen_empty_slot`
@@ -32,3 +32,9 @@ Blocked by: 03
 4. Check that both rows, the **Hand**, **Heroes** and counters all fit on screen without overlapping.
 
 ## Notes
+- **Only 3 Knights in a starting Deck**, and placed Minions never return to it, so a full row can't happen in normal play yet. Playtest step 3 needs a temporary Deck edit; the rule is covered by `test_minion_with_full_row_is_rejected`.
+- **`BattleTarget.slot` is a constructor**, so the field it sets is `slot_index`.
+- **`card_played` now carries its target**, so the controller knows which Card Slot a placed Minion went to.
+- **`MinionData.needs_target()` is true:** a Minion's target is the Card Slot it's played into.
+- **The placed Minion's view is the Hand Card itself**, moved into the slot at 55% scale with its collision off. Attacks (ticket 06) will need it back on.
+- **Layout constants live in code:** `PlayerHand.HAND_Y_POSITION` (560), `BattleController.BOARD_SCALE` (0.55) and `BOARD_BOTTOM_Y` (390, the Block Spell drop line). Moving the rows in the editor may need `BOARD_BOTTOM_Y` to move too.
