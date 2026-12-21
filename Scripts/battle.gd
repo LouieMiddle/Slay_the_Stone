@@ -4,15 +4,21 @@ extends RefCounted
 
 const HAND_SIZE: int = 5
 const ENERGY_PER_TURN: int = 3
+const HERO_HEALTH: int = 30
 
 signal turn_started(side: SideId)
 signal turn_ended(side: SideId)
 signal card_drawn(side: SideId, card: CardData)
 ## The Card at the front of the side's Hand went to its Discard Pile.
 signal card_discarded(side: SideId, card: CardData)
+## The Card at hand_index of the side's Hand was played; it has resolved and gone to the Discard Pile.
+signal card_played(side: SideId, hand_index: int, card: CardData)
 ## The side's Discard Pile was shuffled into a new Deck.
 signal deck_reshuffled(side: SideId)
 signal energy_changed(side: SideId, energy: int)
+## blocked is how much of amount the Hero's Block absorbed.
+signal damage_taken(target: BattleTarget, amount: int, blocked: int)
+signal block_changed(side: SideId, block: int)
 
 enum SideId { PLAYER, ENEMY }
 
@@ -55,9 +61,54 @@ func end_turn() -> bool:
 	return true
 
 
+## Plays the Card at hand_index of the active side's Hand at target (null for no target).
+func play_card(hand_index: int, target: BattleTarget = null) -> bool:
+	if not can_play(hand_index):
+		return false
+	var side: SideId = _active_side
+	var battle_side: BattleSide = _sides[side]
+	var card: CardData = battle_side.hand[hand_index]
+	if not _is_legal_target(hand_index, target):
+		return false
+	battle_side.hand.remove_at(hand_index)
+	battle_side.energy -= card.cost
+	energy_changed.emit(side, battle_side.energy)
+	var spell := card as SpellData
+	if spell.damage > 0:
+		_deal_damage(target, spell.damage)
+	if spell.block > 0:
+		_gain_block(side, spell.block)
+	battle_side.discard_pile.append(card)
+	card_played.emit(side, hand_index, card)
+	return true
+
+
 ## Whose Turn it is.
 func active_side() -> SideId:
 	return _active_side
+
+
+## Whether the active side can play the Card at hand_index of its Hand.
+func can_play(hand_index: int) -> bool:
+	var battle_side: BattleSide = _sides[_active_side]
+	if not _started or hand_index < 0 or hand_index >= battle_side.hand.size():
+		return false
+	var card: CardData = battle_side.hand[hand_index]
+	if card.cost > battle_side.energy:
+		return false
+	if card.needs_target():
+		return not valid_targets(hand_index).is_empty()
+	# Minions can't be placed until Battle has Card Slots (ticket 05)
+	return card is SpellData
+
+
+## What the Card at hand_index of the active side's Hand can be aimed at. Empty for a Card with no target.
+func valid_targets(hand_index: int) -> Array[BattleTarget]:
+	var targets: Array[BattleTarget] = []
+	var card: CardData = _sides[_active_side].hand[hand_index]
+	if card.needs_target():
+		targets.append(BattleTarget.hero(_other(_active_side)))
+	return targets
 
 
 func hand(side: SideId) -> Array[CardData]:
@@ -76,10 +127,21 @@ func energy(side: SideId) -> int:
 	return _sides[side].energy
 
 
+func hero_health(side: SideId) -> int:
+	return _sides[side].hero_health
+
+
+func hero_block(side: SideId) -> int:
+	return _sides[side].hero_block
+
+
 func _start_turn(side: SideId) -> void:
 	_active_side = side
 	turn_started.emit(side)
 	var battle_side: BattleSide = _sides[side]
+	if battle_side.hero_block > 0:
+		battle_side.hero_block = 0
+		block_changed.emit(side, 0)
 	battle_side.energy = ENERGY_PER_TURN
 	energy_changed.emit(side, battle_side.energy)
 	for i in HAND_SIZE:
@@ -98,6 +160,29 @@ func _draw(side: SideId) -> void:
 	var card: CardData = battle_side.deck.pop_front()
 	battle_side.hand.append(card)
 	card_drawn.emit(side, card)
+
+
+func _is_legal_target(hand_index: int, target: BattleTarget) -> bool:
+	var card: CardData = _sides[_active_side].hand[hand_index]
+	if not card.needs_target():
+		return target == null
+	return valid_targets(hand_index).any(func(valid: BattleTarget) -> bool: return valid.equals(target))
+
+
+func _deal_damage(target: BattleTarget, amount: int) -> void:
+	var battle_side: BattleSide = _sides[target.side]
+	var blocked: int = mini(battle_side.hero_block, amount)
+	battle_side.hero_block -= blocked
+	battle_side.hero_health -= amount - blocked
+	if blocked > 0:
+		block_changed.emit(target.side, battle_side.hero_block)
+	damage_taken.emit(target, amount, blocked)
+
+
+func _gain_block(side: SideId, amount: int) -> void:
+	var battle_side: BattleSide = _sides[side]
+	battle_side.hero_block += amount
+	block_changed.emit(side, battle_side.hero_block)
 
 
 ## Fisher-Yates with the Battle's own RNG, so a seed always gives the same order.

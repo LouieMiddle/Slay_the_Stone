@@ -1,5 +1,5 @@
 extends GdUnitTestSuite
-## Battle turn flow and drawing (design rules 2-4 and 12).
+## Battle turn flow, drawing and playing Spells (design rules 2-7, 10 and 12).
 
 const SEED: int = 1234
 
@@ -140,6 +140,126 @@ func test_end_turn_before_start_and_second_start_are_rejected() -> void:
 	assert_int(battle.deck_count(Battle.SideId.PLAYER)).is_equal(5)
 
 
+func test_playing_a_card_spends_its_cost() -> void:
+	var battle := _battle_of(_cards(10, _slash), _cards(10, _slash))
+	battle.start()
+
+	assert_bool(battle.play_card(0, BattleTarget.hero(Battle.SideId.ENEMY))).is_true()
+
+	assert_int(battle.energy(Battle.SideId.PLAYER)).is_equal(2)
+	assert_int(battle.hand(Battle.SideId.PLAYER).size()).is_equal(4)
+
+
+func test_unaffordable_card_is_rejected_without_changing_state() -> void:
+	var expensive := _slash()
+	expensive.cost = 4
+	var battle := _battle_of(_cards(10, func() -> SpellData: return expensive), _cards(10, _slash))
+	battle.start()
+
+	assert_bool(battle.can_play(0)).is_false()
+	assert_bool(battle.play_card(0, BattleTarget.hero(Battle.SideId.ENEMY))).is_false()
+
+	assert_int(battle.energy(Battle.SideId.PLAYER)).is_equal(3)
+	assert_int(battle.hand(Battle.SideId.PLAYER).size()).is_equal(5)
+	assert_int(battle.discard_count(Battle.SideId.PLAYER)).is_equal(0)
+	assert_int(battle.hero_health(Battle.SideId.ENEMY)).is_equal(30)
+
+
+func test_damage_spell_reduces_block_before_health() -> void:
+	var battle := _battle_of(_cards(10, _slash), _cards(10, _guard))
+	battle.start()
+	battle.end_turn()
+	battle.play_card(0)
+	battle.end_turn()
+	var damage: Array = []
+	battle.damage_taken.connect(
+		func(target: BattleTarget, amount: int, blocked: int) -> void: damage.append([target.side, amount, blocked])
+	)
+
+	assert_bool(battle.play_card(0, BattleTarget.hero(Battle.SideId.ENEMY))).is_true()
+
+	# 6 Damage into 5 Block: Block goes to 0 and Health drops by 1.
+	assert_int(battle.hero_block(Battle.SideId.ENEMY)).is_equal(0)
+	assert_int(battle.hero_health(Battle.SideId.ENEMY)).is_equal(29)
+	assert_array(damage).is_equal([[Battle.SideId.ENEMY, 6, 5]])
+
+
+func test_block_spells_stack() -> void:
+	var battle := _battle_of(_cards(10, _guard), _cards(10, _slash))
+	battle.start()
+
+	assert_bool(battle.play_card(0)).is_true()
+	assert_bool(battle.play_card(0)).is_true()
+
+	assert_int(battle.hero_block(Battle.SideId.PLAYER)).is_equal(10)
+
+
+func test_block_resets_at_start_of_owners_turn() -> void:
+	var battle := _battle_of(_cards(10, _guard), _cards(10, _slash))
+	battle.start()
+	battle.play_card(0)
+
+	battle.end_turn()
+
+	# Block lasts through the Enemy's Turn...
+	assert_int(battle.hero_block(Battle.SideId.PLAYER)).is_equal(5)
+
+	battle.end_turn()
+
+	# ...and is gone when the player's next Turn starts.
+	assert_int(battle.hero_block(Battle.SideId.PLAYER)).is_equal(0)
+
+
+func test_played_spell_goes_to_discard_pile() -> void:
+	var battle := _battle_of(_cards(10, _slash), _cards(10, _slash))
+	battle.start()
+	var played: Array = []
+	battle.card_played.connect(
+		func(side: Battle.SideId, hand_index: int, card: CardData) -> void: played.append([side, hand_index])
+	)
+
+	battle.play_card(2, BattleTarget.hero(Battle.SideId.ENEMY))
+
+	assert_array(played).is_equal([[Battle.SideId.PLAYER, 2]])
+	assert_int(battle.discard_count(Battle.SideId.PLAYER)).is_equal(1)
+	assert_int(battle.hand(Battle.SideId.PLAYER).size()).is_equal(4)
+
+
+func test_damage_spell_at_own_hero_is_rejected() -> void:
+	var battle := _battle_of(_cards(10, _slash), _cards(10, _slash))
+	battle.start()
+
+	assert_bool(battle.play_card(0, BattleTarget.hero(Battle.SideId.PLAYER))).is_false()
+
+	assert_int(battle.hero_health(Battle.SideId.PLAYER)).is_equal(30)
+	assert_int(battle.energy(Battle.SideId.PLAYER)).is_equal(3)
+	assert_int(battle.hand(Battle.SideId.PLAYER).size()).is_equal(5)
+	assert_int(battle.discard_count(Battle.SideId.PLAYER)).is_equal(0)
+
+
+func test_damage_spell_without_target_is_rejected() -> void:
+	var battle := _battle_of(_cards(10, _slash), _cards(10, _slash))
+	battle.start()
+
+	assert_bool(battle.play_card(0)).is_false()
+
+	assert_int(battle.energy(Battle.SideId.PLAYER)).is_equal(3)
+	assert_int(battle.hand(Battle.SideId.PLAYER).size()).is_equal(5)
+
+
+func test_valid_targets_of_damage_spell_is_enemy_hero() -> void:
+	var battle := _battle_of(_cards(5, _slash) + _cards(5, _guard), _cards(10, _slash))
+	battle.start()
+
+	for i in battle.hand(Battle.SideId.PLAYER).size():
+		var targets: Array[BattleTarget] = battle.valid_targets(i)
+		if battle.hand(Battle.SideId.PLAYER)[i].card_name == "Slash":
+			assert_int(targets.size()).is_equal(1)
+			assert_bool(targets[0].equals(BattleTarget.hero(Battle.SideId.ENEMY))).is_true()
+		else:
+			assert_array(targets).is_empty()
+
+
 ## A Battle whose Decks hold the given numbers of distinct test Cards.
 func _battle(player_cards: int, enemy_cards: int, seed: int = SEED) -> Battle:
 	var rng := RandomNumberGenerator.new()
@@ -158,3 +278,39 @@ func _deck_list(prefix: String, count: int) -> DeckList:
 
 func _names(cards: Array[CardData]) -> Array:
 	return cards.map(func(card: CardData) -> String: return card.card_name)
+
+
+## A Battle with exactly these Decks (shuffled by the seed).
+func _battle_of(player_cards: Array[CardData], enemy_cards: Array[CardData]) -> Battle:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = SEED
+	var player_list := DeckList.new()
+	player_list.cards = player_cards
+	var enemy_list := DeckList.new()
+	enemy_list.cards = enemy_cards
+	return Battle.new(player_list, enemy_list, rng)
+
+
+func _cards(count: int, make: Callable) -> Array[CardData]:
+	var cards: Array[CardData] = []
+	for i in count:
+		cards.append(make.call())
+	return cards
+
+
+## Like Slash: Cost 1, 6 Damage.
+func _slash() -> SpellData:
+	var spell := SpellData.new()
+	spell.card_name = "Slash"
+	spell.cost = 1
+	spell.damage = 6
+	return spell
+
+
+## Like Guard: Cost 1, 5 Block.
+func _guard() -> SpellData:
+	var spell := SpellData.new()
+	spell.card_name = "Guard"
+	spell.cost = 1
+	spell.block = 5
+	return spell

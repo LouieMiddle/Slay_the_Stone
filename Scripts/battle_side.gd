@@ -7,6 +7,8 @@ var deck: Array[CardData] = []
 var hand: Array[CardData] = []
 var discard_pile: Array[CardData] = []
 var energy: int = 0
+var hero_health: int = Battle.HERO_HEALTH
+var hero_block: int = 0
 
 
 func _init(deck_list: DeckList) -> void:

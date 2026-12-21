@@ -1,5 +1,10 @@
 class_name CardManager
 extends Node2D
+## Drags Hand Cards with the mouse and highlights the hovered one. It doesn't decide what a drop does.
+
+signal drag_started(card: Card)
+## hero_view is the Hero view under the mouse, or null.
+signal card_dropped(card: Card, hero_view: HeroView)
 
 var screen_size: Vector2
 var card_being_dragged: Card
@@ -33,30 +38,19 @@ func connect_card_signals(card: Card) -> void:
 	card.connect("hovered_off", on_hovered_off_card)
 
 
-func start_drag(card: Card):
+func start_drag(card: Card) -> void:
 	card_being_dragged = card
 	card_being_dragged.scale = Vector2(1.0, 1.0)
+	drag_started.emit(card)
 
 
-func finish_drag():
-	card_being_dragged.scale = Vector2(1.05, 1.05)
-	var card_slot_found: CardSlot = input_manager.raycast_check_for_node(
-		input_manager.COLLISION_MASK_CARD_SLOT
-	)
-	if card_slot_found and not card_slot_found.card_in_slot:
-		card_being_dragged.position = card_slot_found.position
-		card_being_dragged.collision_shape.disabled = true
-		card_slot_found.card_in_slot = true
-		card_being_dragged.card_slot = card_slot_found
-
-		player_hand.remove_card_from_hand(card_being_dragged)
-		player_hand.update_hand_positions()
-	else:
-		player_hand.animate_card_to_position(
-			card_being_dragged,
-			card_being_dragged.position_in_hand,
-		)
+## Lets go of the dragged Card. Whoever handles card_dropped decides whether it is played or springs back.
+func finish_drag() -> void:
+	var card: Card = card_being_dragged
+	card.scale = Vector2(1.05, 1.05)
 	card_being_dragged = null
+	var hero_view: HeroView = input_manager.raycast_check_for_node(input_manager.COLLISION_MASK_HERO)
+	card_dropped.emit(card, hero_view)
 
 
 func on_hovered_over_card(card: Card) -> void:

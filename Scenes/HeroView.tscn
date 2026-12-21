@@ -1,0 +1,54 @@
+[gd_scene format=3 uid="uid://dqdacn815i5ai"]
+
+[ext_resource type="Script" uid="uid://cmtyf66lvk1et" path="res://Scripts/hero_view.gd" id="1_hero"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_hero"]
+size = Vector2(140, 180)
+
+[node name="HeroView" type="Node2D"]
+script = ExtResource("1_hero")
+
+[node name="Highlight" type="ColorRect" parent="."]
+visible = false
+offset_left = -66.0
+offset_top = -86.0
+offset_right = 66.0
+offset_bottom = 46.0
+mouse_filter = 2
+color = Color(1, 0.85, 0.3, 1)
+
+[node name="Portrait" type="ColorRect" parent="."]
+offset_left = -60.0
+offset_top = -80.0
+offset_right = 60.0
+offset_bottom = 40.0
+mouse_filter = 2
+color = Color(0.35, 0.4, 0.5, 1)
+
+[node name="HealthLabel" type="Label" parent="."]
+offset_left = -70.0
+offset_top = 44.0
+offset_right = 70.0
+offset_bottom = 70.0
+mouse_filter = 2
+theme_override_font_sizes/font_size = 20
+text = "Health: 30"
+horizontal_alignment = 1
+
+[node name="BlockLabel" type="Label" parent="."]
+offset_left = -70.0
+offset_top = 68.0
+offset_right = 70.0
+offset_bottom = 94.0
+mouse_filter = 2
+theme_override_font_sizes/font_size = 20
+text = "Block: 0"
+horizontal_alignment = 1
+
+[node name="Area2D" type="Area2D" parent="."]
+collision_layer = 8
+collision_mask = 8
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Area2D"]
+position = Vector2(0, 5)
+shape = SubResource("RectangleShape2D_hero")

@@ -1,6 +1,6 @@
 # 03: Heroes and Spells
 
-Status: ready
+Status: done
 Blocked by: 02
 
 **What to build:** Both **Heroes** appear, with 30 **Health** and 0 **Block**, and **Spells** become playable.
@@ -15,14 +15,14 @@ Blocked by: 02
 - Whether a play is legal comes from `Battle` queries. The drag and raycast code stops deciding legality itself (prefactor of the current card-drag code).
 
 ## Acceptance criteria
-- [ ] `Battle` has a play-**Card** command with a target. It rejects unaffordable or illegal plays with no state change.
-- [ ] Damage **Spells** hit the target's **Block** before **Health**. Block **Spells** add stacking **Block** to their owner's **Hero**. Both go to the **Discard Pile** after resolving.
-- [ ] **Block** resets to 0 at the start of its owner's **Turn**.
-- [ ] A **Hero** view for each side shows **Health** and **Block**, updated from `Battle` signals.
-- [ ] Dragging a Damage **Spell** highlights valid targets. Dropping on the enemy **Hero** plays it, and dropping anywhere else springs back.
-- [ ] Dropping a Block **Spell** on the **Board** plays it.
-- [ ] **Cards** the player can't afford are greyed out, and update as **Energy** is spent.
-- [ ] The card-drag and raycast code asks `Battle` whether a drop is legal.
+- [x] `Battle` has a play-**Card** command with a target. It rejects unaffordable or illegal plays with no state change.
+- [x] Damage **Spells** hit the target's **Block** before **Health**. Block **Spells** add stacking **Block** to their owner's **Hero**. Both go to the **Discard Pile** after resolving.
+- [x] **Block** resets to 0 at the start of its owner's **Turn**.
+- [x] A **Hero** view for each side shows **Health** and **Block**, updated from `Battle` signals.
+- [x] Dragging a Damage **Spell** highlights valid targets. Dropping on the enemy **Hero** plays it, and dropping anywhere else springs back.
+- [x] Dropping a Block **Spell** on the **Board** plays it.
+- [x] **Cards** the player can't afford are greyed out, and update as **Energy** is spent.
+- [x] The card-drag and raycast code asks `Battle` whether a drop is legal.
 
 ## Tests
 - `test_playing_a_card_spends_its_cost`
@@ -42,3 +42,8 @@ Blocked by: 02
 5. End **Turn**, then come back. Your **Block** is 0 again.
 
 ## Notes
+- **Added tests:** `test_damage_spell_without_target_is_rejected` (dropping a Slash on empty space) and `test_valid_targets_of_damage_spell_is_enemy_hero` (drives the drag highlight).
+- **`card_played` fires after the Card resolves and is in the Discard Pile**, so views reading counts in the handler see the final state.
+- **Knights are unplayable until ticket 05:** `can_play` is false for Minions, so they grey out and spring back. Dropping into Card Slots is gone; `CardSlot.card_in_slot` is now unused and goes in ticket 05.
+- **"On the Board" for Block Spells** is any drop above y = 380 (`BattleController.BOARD_BOTTOM_Y`), including on your own Hero.
+- **Heroes sit on the right for now** (the Deck is bottom-left); ticket 08 does layout.

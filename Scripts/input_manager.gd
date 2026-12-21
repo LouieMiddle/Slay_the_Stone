@@ -5,6 +5,7 @@ extends Node2D
 
 const COLLISION_MASK_CARD: int = 0b1
 const COLLISION_MASK_CARD_SLOT: int = 0b10
+const COLLISION_MASK_HERO: int = 0b1000
 
 var card_manager: CardManager
 

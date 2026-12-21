@@ -6,6 +6,7 @@
 [ext_resource type="PackedScene" uid="uid://eddwy3wqkvkk" path="res://Scenes/Deck.tscn" id="5_lquwl"]
 [ext_resource type="Script" uid="uid://d2n52iutihskw" path="res://Scripts/input_manager.gd" id="7_272bh"]
 [ext_resource type="Script" uid="uid://d3aonaptvwh1f" path="res://Scripts/battle_controller.gd" id="8_bctrl"]
+[ext_resource type="PackedScene" uid="uid://dqdacn815i5ai" path="res://Scenes/HeroView.tscn" id="9_hero"]
 
 [node name="Main" type="Node2D" unique_id=176182481]
 script = ExtResource("8_bctrl")
@@ -68,3 +69,10 @@ offset_bottom = 75.0
 theme_override_font_sizes/font_size = 40
 text = "Your Turn"
 horizontal_alignment = 1
+
+[node name="EnemyHero" parent="." unique_id=1428390117 instance=ExtResource("9_hero")]
+position = Vector2(1150, 110)
+side = 1
+
+[node name="PlayerHero" parent="." unique_id=902714436 instance=ExtResource("9_hero")]
+position = Vector2(1150, 390)

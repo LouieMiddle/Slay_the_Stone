@@ -17,8 +17,6 @@ signal hovered_off
 			update_ui()
 
 var position_in_hand: Vector2
-## The Card Slot this Card was dropped into, if any.
-var card_slot: CardSlot
 var body: CardBody
 
 
