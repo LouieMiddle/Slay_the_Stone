@@ -29,7 +29,7 @@ addons/gdUnit4/runtest.sh --godot_binary "$GODOT" --headless --ignoreHeadlessMod
 
 To run a specific scene instead: `"$GODOT" --headless --path . res://Scenes/<Scene>.tscn --quit-after 120`.
 
-Skip the GdUnit4 run only if `test/` doesn't exist yet. If `addons/gdUnit4` is missing (it's gitignored, so a fresh clone won't have it), say so and ask the user to install it; don't install it yourself. See the `tdd` skill for writing tests.
+Skip the GdUnit4 run only if `test/` doesn't exist yet. If `addons/gdUnit4` is missing (it's committed, see ADR 0004, so that means the checkout is broken), say so and ask the user; don't install it yourself. See the `tdd` skill for writing tests.
 
 ### One-off behaviour checks
 

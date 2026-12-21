@@ -31,7 +31,7 @@ Use `/prototype` for questions best answered by playing something.
 - `Cards/`: one `.tres` card definition per card (a `CardData` subclass)
 - `Assets/`: images
 - `test/`: GdUnit4 test suites, mirroring `Scripts/` (`test/<name>_test.gd`)
-- `addons/`: editor plugins, including GdUnit4. **Gitignored**, so nothing the game needs at runtime may live only here without discussing it first.
+- `addons/`: editor plugins. Only `addons/gdUnit4/` is committed (ADR 0004); anything else here is **gitignored**, so nothing the game needs at runtime may live only here without discussing it first.
 
 ## GDScript conventions
 
@@ -53,7 +53,7 @@ Game logic is unit tested with **GdUnit4**, and testing is planned from the desi
 - **Test-first** with the `tdd` skill: one failing test, then the code to pass it.
 - **Playtests cover the rest**: input, drag-and-drop, animation and feel can't be tested headlessly.
 - Run all tests: `addons/gdUnit4/runtest.sh --godot_binary "$GODOT" --headless --ignoreHeadlessMode -a res://test`. All tests must pass before a ticket is handed over for playtest.
-- **Setup**: GdUnit4 (6.2.0) is not in git (`addons/` is ignored; see ADR 0002). On a new machine, install it from the Godot editor's AssetLib tab (search "gdUnit4") or from its GitHub releases into `addons/gdUnit4/`, and set `GODOT` to the Godot 4.7 binary.
+- **Setup**: GdUnit4 (6.2.0) is committed in `addons/gdUnit4/` (see ADR 0004), so a fresh clone only needs `GODOT` set to the Godot 4.7 binary. Upgrade it in its own commit.
 
 ## Verifying changes
 

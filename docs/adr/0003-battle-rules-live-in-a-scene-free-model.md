@@ -1,6 +1,6 @@
 # Battle rules live in a scene-free model
 
-All **Battle** state and rules (Energy, drawing, Damage, Block, Attacks, win/loss, Enemy decisions) live in plain `RefCounted` classes (`Battle`, `BattleSide`, `MinionState`, `EnemyBrain`) that know nothing about nodes. Scenes are views: they call the model's commands, ask it what is legal, and redraw when it emits signals. We chose this so every rule can be unit tested headlessly with GdUnit4 (ADR 0002) and so the Enemy plays by exactly the same rules as the player.
+All **Battle** state and rules (Energy, drawing, Damage, Block, Attacks, win/loss, Enemy decisions) live in plain `RefCounted` classes (`Battle`, `BattleSide`, `MinionState`, `EnemyBrain`) that know nothing about nodes. Scenes are views: they call the model's commands, ask it what is legal, and redraw when it emits signals. We chose this so every rule can be unit tested headlessly with GdUnit4 (ADR 0004) and so the Enemy plays by exactly the same rules as the player.
 
 ## Considered options
 
