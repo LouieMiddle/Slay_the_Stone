@@ -1,5 +1,5 @@
 extends GdUnitTestSuite
-## Battle turn flow, drawing and playing Spells (design rules 2-7, 10 and 12).
+## Battle turn flow, drawing, playing Spells and winning (design rules 2-7, 10, 12 and 13).
 
 const SEED: int = 1234
 
@@ -260,6 +260,61 @@ func test_valid_targets_of_damage_spell_is_enemy_hero() -> void:
 			assert_array(targets).is_empty()
 
 
+func test_battle_ends_when_enemy_hero_reaches_zero() -> void:
+	var battle := _battle_of(_cards(10, _finisher.bind(30)), _cards(10, _slash))
+	battle.start()
+	var winners: Array = []
+	battle.battle_ended.connect(func(winner: Battle.SideId) -> void: winners.append(winner))
+
+	assert_bool(battle.play_card(0, BattleTarget.hero(Battle.SideId.ENEMY))).is_true()
+
+	assert_int(battle.hero_health(Battle.SideId.ENEMY)).is_equal(0)
+	assert_bool(battle.is_over()).is_true()
+	assert_int(battle.winner()).is_equal(Battle.SideId.PLAYER)
+	assert_array(winners).is_equal([Battle.SideId.PLAYER])
+
+
+func test_battle_ends_when_player_hero_reaches_zero() -> void:
+	var battle := _battle_of(_cards(10, _guard), _cards(10, _finisher.bind(30)))
+	battle.start()
+	battle.end_turn()
+
+	assert_bool(battle.play_card(0, BattleTarget.hero(Battle.SideId.PLAYER))).is_true()
+
+	assert_bool(battle.is_over()).is_true()
+	assert_int(battle.winner()).is_equal(Battle.SideId.ENEMY)
+
+
+func test_overkill_still_ends_battle() -> void:
+	var battle := _battle_of(_cards(10, _finisher.bind(31)), _cards(10, _slash))
+	battle.start()
+
+	battle.play_card(0, BattleTarget.hero(Battle.SideId.ENEMY))
+
+	assert_int(battle.hero_health(Battle.SideId.ENEMY)).is_equal(-1)
+	assert_bool(battle.is_over()).is_true()
+	assert_int(battle.winner()).is_equal(Battle.SideId.PLAYER)
+
+
+func test_commands_after_end_are_rejected() -> void:
+	var battle := _battle_of(_cards(10, _finisher.bind(30)), _cards(10, _slash))
+	battle.start()
+	battle.play_card(0, BattleTarget.hero(Battle.SideId.ENEMY))
+	var turns_started: Array = []
+	battle.turn_started.connect(func(side: Battle.SideId) -> void: turns_started.append(side))
+
+	assert_bool(battle.can_play(0)).is_false()
+	assert_bool(battle.play_card(0, BattleTarget.hero(Battle.SideId.ENEMY))).is_false()
+	assert_bool(battle.end_turn()).is_false()
+	assert_bool(battle.start()).is_false()
+
+	assert_int(battle.hand(Battle.SideId.PLAYER).size()).is_equal(4)
+	assert_int(battle.energy(Battle.SideId.PLAYER)).is_equal(2)
+	assert_int(battle.discard_count(Battle.SideId.PLAYER)).is_equal(1)
+	assert_int(battle.active_side()).is_equal(Battle.SideId.PLAYER)
+	assert_array(turns_started).is_empty()
+
+
 ## A Battle whose Decks hold the given numbers of distinct test Cards.
 func _battle(player_cards: int, enemy_cards: int, seed: int = SEED) -> Battle:
 	var rng := RandomNumberGenerator.new()
@@ -313,4 +368,12 @@ func _guard() -> SpellData:
 	spell.card_name = "Guard"
 	spell.cost = 1
 	spell.block = 5
+	return spell
+
+
+## A Damage Spell costing 1 that deals the given Damage.
+func _finisher(damage: int) -> SpellData:
+	var spell := _slash()
+	spell.card_name = "Finisher"
+	spell.damage = damage
 	return spell

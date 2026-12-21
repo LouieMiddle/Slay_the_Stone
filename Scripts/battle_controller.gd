@@ -24,6 +24,8 @@ var hand_views: Array[Card] = []
 @onready var turn_banner: Label = $TurnBanner
 @onready var end_turn_button: Button = $EndTurnButton
 @onready var hero_views: Array[HeroView] = [$PlayerHero, $EnemyHero]
+@onready var input_manager: InputManager = $InputManager
+@onready var end_screen: BattleEndScreen = $EndScreenLayer/BattleEndScreen
 
 
 func _ready() -> void:
@@ -36,17 +38,33 @@ func _ready() -> void:
 	battle.deck_reshuffled.connect(_on_deck_reshuffled)
 	battle.energy_changed.connect(_on_energy_changed)
 	battle.card_played.connect(_on_card_played)
+	battle.battle_ended.connect(_on_battle_ended)
 	for hero_view: HeroView in hero_views:
 		hero_view.bind(battle)
 	card_manager.drag_started.connect(_on_drag_started)
 	card_manager.card_dropped.connect(_on_card_dropped)
 	end_turn_button.pressed.connect(_on_end_turn_button_pressed)
+	end_screen.play_again_pressed.connect(_on_play_again_pressed)
 	_update_counts()
 	battle.start()
 
 
 func _on_end_turn_button_pressed() -> void:
 	battle.end_turn()
+
+
+## Stops all Battle input and shows the result over the Battle.
+func _on_battle_ended(winner: Battle.SideId) -> void:
+	input_manager.set_process_input(false)
+	end_turn_button.disabled = true
+	for hero_view: HeroView in hero_views:
+		hero_view.set_highlighted(false)
+	end_screen.show_result(winner == Battle.SideId.PLAYER)
+
+
+## A fresh Battle: reloading the scene rebuilds the Battle and every view from scratch.
+func _on_play_again_pressed() -> void:
+	get_tree().reload_current_scene()
 
 
 func _on_drag_started(card: Card) -> void:

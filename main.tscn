@@ -7,6 +7,7 @@
 [ext_resource type="Script" uid="uid://d2n52iutihskw" path="res://Scripts/input_manager.gd" id="7_272bh"]
 [ext_resource type="Script" uid="uid://d3aonaptvwh1f" path="res://Scripts/battle_controller.gd" id="8_bctrl"]
 [ext_resource type="PackedScene" uid="uid://dqdacn815i5ai" path="res://Scenes/HeroView.tscn" id="9_hero"]
+[ext_resource type="PackedScene" uid="uid://d1o0iimk4xkl3" path="res://Scenes/BattleEndScreen.tscn" id="10_end"]
 
 [node name="Main" type="Node2D" unique_id=176182481]
 script = ExtResource("8_bctrl")
@@ -76,3 +77,7 @@ side = 1
 
 [node name="PlayerHero" parent="." unique_id=902714436 instance=ExtResource("9_hero")]
 position = Vector2(1150, 390)
+
+[node name="EndScreenLayer" type="CanvasLayer" parent="." unique_id=1650842271]
+
+[node name="BattleEndScreen" parent="EndScreenLayer" unique_id=388114503 instance=ExtResource("10_end")]

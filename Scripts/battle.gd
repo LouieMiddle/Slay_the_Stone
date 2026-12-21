@@ -19,6 +19,8 @@ signal energy_changed(side: SideId, energy: int)
 ## blocked is how much of amount the Hero's Block absorbed.
 signal damage_taken(target: BattleTarget, amount: int, blocked: int)
 signal block_changed(side: SideId, block: int)
+## A Hero reached 0 Health or less. Every command is rejected from now on.
+signal battle_ended(winner: SideId)
 
 enum SideId { PLAYER, ENEMY }
 
@@ -26,6 +28,8 @@ var _sides: Array[BattleSide] = []
 var _active_side: SideId = SideId.PLAYER
 var _rng: RandomNumberGenerator
 var _started: bool = false
+var _over: bool = false
+var _winner: SideId = SideId.PLAYER
 
 
 func _init(player_deck: DeckList, enemy_deck: DeckList, rng: RandomNumberGenerator) -> void:
@@ -46,7 +50,7 @@ func start() -> bool:
 
 ## Ends the active side's Turn and starts the other side's.
 func end_turn() -> bool:
-	if not _started:
+	if not _started or _over:
 		return false
 	var side: SideId = _active_side
 	var battle_side: BattleSide = _sides[side]
@@ -91,7 +95,7 @@ func active_side() -> SideId:
 ## Whether the active side can play the Card at hand_index of its Hand.
 func can_play(hand_index: int) -> bool:
 	var battle_side: BattleSide = _sides[_active_side]
-	if not _started or hand_index < 0 or hand_index >= battle_side.hand.size():
+	if not _started or _over or hand_index < 0 or hand_index >= battle_side.hand.size():
 		return false
 	var card: CardData = battle_side.hand[hand_index]
 	if card.cost > battle_side.energy:
@@ -109,6 +113,15 @@ func valid_targets(hand_index: int) -> Array[BattleTarget]:
 	if card.needs_target():
 		targets.append(BattleTarget.hero(_other(_active_side)))
 	return targets
+
+
+func is_over() -> bool:
+	return _over
+
+
+## The side that won. Only meaningful once is_over().
+func winner() -> SideId:
+	return _winner
 
 
 func hand(side: SideId) -> Array[CardData]:
@@ -177,6 +190,10 @@ func _deal_damage(target: BattleTarget, amount: int) -> void:
 	if blocked > 0:
 		block_changed.emit(target.side, battle_side.hero_block)
 	damage_taken.emit(target, amount, blocked)
+	if battle_side.hero_health <= 0 and not _over:
+		_over = true
+		_winner = _other(target.side)
+		battle_ended.emit(_winner)
 
 
 func _gain_block(side: SideId, amount: int) -> void:
